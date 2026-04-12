@@ -1,0 +1,9 @@
+[
+  {
+    "id": "scotia",
+    "name": "Scotia",
+    "type": "chequing",
+    "balance": 4800.73,
+    "currency": "CAD"
+  }
+]

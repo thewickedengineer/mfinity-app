@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Dark rounded square background -->
+  <rect width="100" height="100" rx="20" fill="#0d1629"/>
+  <!-- Infinity symbol centred in the square, scaled up -->
+  <!-- Left loop -->
+  <path d="M50,50 C50,32 42,22 32,22 C17,22 8,33 8,50 C8,67 17,78 32,78 C42,78 50,68 50,50Z"
+    stroke="#10b981" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <!-- Right loop (on top) -->
+  <path d="M50,50 C50,32 58,22 68,22 C83,22 92,33 92,50 C92,67 83,78 68,78 C58,78 50,68 50,50Z"
+    stroke="#10b981" stroke-width="10" fill="none" stroke-linejoin="round"/>
+  <!-- Bar chart bars inside right loop -->
+  <rect x="56" y="59" width="7" height="11" rx="2" fill="rgba(255,255,255,0.85)"/>
+  <rect x="65" y="50" width="7" height="20" rx="2" fill="rgba(255,255,255,0.85)"/>
+  <rect x="74" y="41" width="7" height="29" rx="2" fill="rgba(255,255,255,0.85)"/>
+</svg>

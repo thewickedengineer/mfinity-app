@@ -1,0 +1,134 @@
+[
+  {
+    "id": "6e8d6fb1-46b0-48cf-a2c1-d2c809d5e446",
+    "date": "2025-12-27",
+    "description": "Opening Balance",
+    "amount": 5137.48,
+    "type": "credit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "fa86a603-a93a-45fb-9d0d-ac63e2ae1c28",
+    "date": "2025-12-27",
+    "description": "MB-Transfer to Credit Card",
+    "amount": 3280.08,
+    "type": "debit",
+    "category": "money_transfer",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "07ba1179-5f4b-4289-a221-997eb56a7b5f",
+    "date": "2025-12-31",
+    "description": "Loans VW Credit, Inc.",
+    "amount": 353.61,
+    "type": "debit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "0915b4d8-f544-43bb-89f6-a238527eb669",
+    "date": "2026-01-02",
+    "description": "Fees/dues Dcecc 400",
+    "amount": 225.17,
+    "type": "debit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "aa6314c2-878d-4700-bad4-646ff96e2abe",
+    "date": "2026-01-08",
+    "description": "Payroll dep. Northbridge Financial",
+    "amount": 1497.28,
+    "type": "credit",
+    "category": "salary",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "13cc451e-7a62-40f4-bb2c-503b6883ad4d",
+    "date": "2026-01-14",
+    "description": "Loans VW Credit, Inc.",
+    "amount": 353.61,
+    "type": "debit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "bf0417eb-6e7a-488c-bc83-fc0a4fe53473",
+    "date": "2026-01-20",
+    "description": "El Canada",
+    "amount": 1286,
+    "type": "credit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "53d8f37d-1a9a-4fdb-b17e-6a602ed4e8d5",
+    "date": "2026-01-22",
+    "description": "Payroll dep. Northbridge Financial",
+    "amount": 4565.36,
+    "type": "credit",
+    "category": "salary",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "dab8794d-edac-4a2b-925e-4864f7b79aba",
+    "date": "2026-01-26",
+    "description": "Withdrawal 10387739 Free Interac E-Transfer",
+    "amount": 3000,
+    "type": "debit",
+    "category": "money_transfer",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "2fac58eb-7add-48ea-8d4b-95fd971cf5cb",
+    "date": "2026-01-26",
+    "description": "MB-Transfer to Credit Card",
+    "amount": 468.97,
+    "type": "debit",
+    "category": "money_transfer",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "9c50a16c-d65b-4a57-8921-9742f4f07cae",
+    "date": "2026-01-26",
+    "description": "Service charge Monthly Fees",
+    "amount": 3.95,
+    "type": "debit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  },
+  {
+    "id": "d6d0993c-63c5-47a4-9617-fd48cb256a86",
+    "date": "2026-01-26",
+    "description": "Closing Balance",
+    "amount": 4800.73,
+    "type": "credit",
+    "category": "other",
+    "accountType": "chequing",
+    "accountName": "Scotia",
+    "uploadId": "1ab7521f-ae49-463d-aa12-66c32327d952"
+  }
+]

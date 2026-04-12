@@ -36,6 +36,12 @@ yarn-error.log*
 # vercel
 .vercel
 
+# firebase (not used — deploy target is Vercel)
+.firebase/
+.firebaserc
+firebase.json
+.env.finity-d44c5
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts
