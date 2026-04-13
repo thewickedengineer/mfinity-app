@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useSession } from "next-auth/react";
 import {
   Wallet, TrendingUp, CreditCard, ArrowDownCircle,
-  ArrowUpCircle, Plus, Pencil,
+  ArrowUpCircle, Plus, Pencil, RefreshCw,
 } from "lucide-react";
 import { YearPicker } from "@/components/year-picker";
 import { UploadModal } from "@/components/upload-modal";
@@ -19,10 +20,20 @@ import {
 const CARD_STYLE = { background: "var(--card)", border: "1px solid var(--border)" };
 
 export default function DashboardPage() {
+  const { data: session } = useSession();
+  const isAdmin = (session?.user as { isAdmin?: boolean })?.isAdmin ?? false;
   const [year, setYear] = useState(new Date().getFullYear());
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [showUpload, setShowUpload] = useState(false);
+  const [recalculating, setRecalculating] = useState(false);
+
+  async function handleRecalculate() {
+    setRecalculating(true);
+    await fetch("/api/accounts", { method: "POST" });
+    await fetchData();
+    setRecalculating(false);
+  }
 
   const fetchData = useCallback(async () => {
     setLoading(true);
@@ -86,23 +97,19 @@ export default function DashboardPage() {
               loading={loading}
             />
             <BalanceCard
+              label="Current Outstanding"
+              amount={data?.totalCreditCardOutstanding || 0}
+              icon={<ArrowDownCircle className="w-5 h-5" />}
+              color="#ef4444"
+              loading={loading}
+              subtitle="Total credit card balance owing"
+            />
+            <BalanceCard
               label="Investments"
               amount={data?.totalInvestmentValue || 0}
               icon={<TrendingUp className="w-5 h-5" />}
               color="#10b981"
               loading={loading}
-            />
-            <BalanceCard
-              label={`${year} Spending`}
-              amount={data?.currentYearSpending || 0}
-              icon={<ArrowDownCircle className="w-5 h-5" />}
-              color="#ef4444"
-              loading={loading}
-              subtitle={
-                data?.currentYearIncome
-                  ? `Income: ${formatCurrency(data.currentYearIncome)}`
-                  : undefined
-              }
             />
           </div>
 
@@ -240,7 +247,21 @@ export default function DashboardPage() {
           {/* Accounts */}
           {data?.accounts && data.accounts.length > 0 && (
             <div className="rounded-2xl p-6 mt-6" style={CARD_STYLE}>
-              <h2 className="text-base font-bold mb-5" style={{ color: "var(--foreground)" }}>Your Accounts</h2>
+              <div className="flex items-center justify-between mb-5">
+                <h2 className="text-base font-bold" style={{ color: "var(--foreground)" }}>Your Accounts</h2>
+                {isAdmin && (
+                  <button
+                    onClick={handleRecalculate}
+                    disabled={recalculating}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-all hover:opacity-80 disabled:opacity-50"
+                    style={{ background: "var(--muted-bg)", color: "var(--muted)", border: "1px solid var(--border)" }}
+                    title="Recalculate all account balances from transaction history"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${recalculating ? "animate-spin" : ""}`} />
+                    {recalculating ? "Recalculating…" : "Recalculate Balances"}
+                  </button>
+                )}
+              </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {data.accounts.map((acc) => (
                   <div
@@ -255,8 +276,18 @@ export default function DashboardPage() {
                       <Pencil className="w-3.5 h-3.5 opacity-0 group-hover:opacity-100 transition-opacity" style={{ color: "var(--muted)" }} />
                     </div>
                     <p className="text-sm font-medium" style={{ color: "var(--foreground)" }}>{acc.name}</p>
-                    <p className="text-xl font-bold mt-1 font-mono" style={{ color: "var(--foreground)" }}>
+                    <p
+                      className="text-xl font-bold mt-1 font-mono"
+                      style={{ color: acc.balance < 0 ? "#ef4444" : "var(--foreground)" }}
+                    >
                       {formatCurrency(acc.balance)}
+                    </p>
+                    <p className="text-xs mt-1" style={{ color: "var(--muted)" }}>
+                      {acc.type === "credit_card"
+                        ? "balance owing"
+                        : acc.balanceDate
+                          ? `as of ${new Date(acc.balanceDate + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`
+                          : "\u00A0"}
                     </p>
                   </div>
                 ))}

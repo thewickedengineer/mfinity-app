@@ -39,6 +39,8 @@ export interface Account {
   type: AccountType;
   balance: number;
   currency: string;
+  /** ISO date (YYYY-MM-DD) of the statement the balance was taken from */
+  balanceDate?: string;
 }
 
 export interface InvestmentHolding {
@@ -67,6 +69,7 @@ export interface Upload {
 export interface DashboardData {
   totalCashBalance: number;
   totalInvestmentValue: number;
+  totalCreditCardOutstanding: number;
   currentYearSpending: number;
   currentYearIncome: number;
   netWorth: number;

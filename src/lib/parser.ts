@@ -151,6 +151,15 @@ export function parseExcelTransactions(rows: ExcelRow[], accountType: AccountTyp
 
     if (!rawDate || !rawDesc) continue;
 
+    // Skip opening/closing balance summary rows — they are snapshots, not transactions
+    const descLower = String(rawDesc).trim().toLowerCase();
+    const isBalanceLine = [
+      "opening balance", "closing balance", "previous balance",
+      "balance forward", "balance brought forward", "balance b/f",
+      "balance c/f", "brought forward", "carried forward",
+    ].some((kw) => descLower.includes(kw));
+    if (isBalanceLine) continue;
+
     let amount = 0;
     let type: "credit" | "debit" = "debit";
 
@@ -158,6 +167,10 @@ export function parseExcelTransactions(rows: ExcelRow[], accountType: AccountTyp
       const rawAmt = row[findOrig(amountCol)];
       if (rawAmt !== undefined) {
         amount = parseAmount(String(rawAmt));
+        // Positive amount = money out (debit/spending).
+        // Negative amount = money in (credit: payment, refund, or deposit).
+        // This applies to all account types including credit cards — a negative line
+        // on a CC statement is always a payment or refund credited to the account.
         type = Number(rawAmt) >= 0 ? "debit" : "credit";
       }
     } else if (debitCol || creditCol) {

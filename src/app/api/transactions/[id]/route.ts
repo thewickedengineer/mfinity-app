@@ -13,9 +13,14 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   const isAdmin = (session.user as { isAdmin?: boolean }).isAdmin ?? false;
 
   const body = await request.json();
-  const patch: { category?: import("@/lib/types").TransactionCategory; notes?: string } = {};
+  const patch: { category?: import("@/lib/types").TransactionCategory; notes?: string; amount?: number; type?: "credit" | "debit" } = {};
   if (body.category !== undefined) patch.category = body.category as import("@/lib/types").TransactionCategory;
-  if (body.notes !== undefined) patch.notes = String(body.notes);
+  if (body.notes    !== undefined) patch.notes = String(body.notes);
+  if (body.amount   !== undefined) {
+    const amt = parseFloat(body.amount);
+    if (!isNaN(amt) && amt > 0) patch.amount = amt;
+  }
+  if (body.type === "credit" || body.type === "debit") patch.type = body.type;
 
   if (Object.keys(patch).length === 0) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });

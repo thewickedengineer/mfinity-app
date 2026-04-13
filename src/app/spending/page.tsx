@@ -147,6 +147,75 @@ function NotesCell({ transaction, onSave }: { transaction: Transaction; onSave: 
   );
 }
 
+// ── Inline type toggle ───────────────────────────────────────────────────────
+
+function TypeCell({ transaction, onSave }: { transaction: Transaction; onSave: (id: string, type: "credit" | "debit") => void }) {
+  const isCredit = transaction.type === "credit";
+  return (
+    <button
+      onClick={() => onSave(transaction.id, isCredit ? "debit" : "credit")}
+      title="Click to toggle between Credit and Debit"
+      className="text-xs font-semibold px-2 py-0.5 rounded-md transition-all hover:opacity-70 cursor-pointer"
+      style={{
+        background: isCredit ? "rgba(16,185,129,0.12)" : "rgba(239,68,68,0.12)",
+        color: isCredit ? "#10b981" : "#ef4444",
+      }}
+    >
+      {isCredit ? "CR" : "DR"}
+    </button>
+  );
+}
+
+// ── Inline amount editor ─────────────────────────────────────────────────────
+
+function AmountCell({ transaction, onSave }: { transaction: Transaction; onSave: (id: string, amount: number) => void }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(String(transaction.amount));
+
+  useEffect(() => { setDraft(String(transaction.amount)); }, [transaction.amount]);
+
+  function commit() {
+    const parsed = parseFloat(draft);
+    setEditing(false);
+    if (!isNaN(parsed) && parsed > 0 && parsed !== transaction.amount) {
+      onSave(transaction.id, parsed);
+    } else {
+      setDraft(String(transaction.amount));
+    }
+  }
+
+  if (editing) {
+    return (
+      <input
+        autoFocus
+        type="number"
+        min="0.01"
+        step="0.01"
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") commit();
+          if (e.key === "Escape") { setEditing(false); setDraft(String(transaction.amount)); }
+        }}
+        className="w-full text-sm font-bold font-mono text-right px-2 py-0.5 rounded-lg focus:outline-none"
+        style={{ background: "var(--card)", color: "var(--foreground)", border: "1px solid var(--primary)", maxWidth: "100px" }}
+      />
+    );
+  }
+
+  return (
+    <button
+      onClick={() => setEditing(true)}
+      title="Click to edit amount"
+      className="text-sm font-bold font-mono text-right w-full hover:opacity-70 transition-opacity cursor-pointer"
+      style={{ color: transaction.type === "credit" ? "#10b981" : "var(--foreground)" }}
+    >
+      {transaction.type === "credit" ? "+" : "-"}{formatCurrency(transaction.amount)}
+    </button>
+  );
+}
+
 // ── Page ─────────────────────────────────────────────────────────────────────
 
 export default function SpendingPage() {
@@ -206,6 +275,24 @@ function SpendingContent() {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ notes }),
+    });
+  }
+
+  async function handleTypeSave(id: string, type: "credit" | "debit") {
+    setTransactions((prev) => prev.map((t) => (t.id === id ? { ...t, type } : t)));
+    await fetch(`/api/transactions/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type }),
+    });
+  }
+
+  async function handleAmountSave(id: string, amount: number) {
+    setTransactions((prev) => prev.map((t) => (t.id === id ? { ...t, amount } : t)));
+    await fetch(`/api/transactions/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ amount }),
     });
   }
 
@@ -378,8 +465,9 @@ function SpendingContent() {
                 <div className="col-span-1">Date</div>
                 <div className="col-span-3">Description</div>
                 <div className="col-span-2">Category</div>
+                <div className="col-span-1">Type</div>
                 <div className="col-span-1">Account</div>
-                <div className="col-span-2">Notes</div>
+                <div className="col-span-1">Notes</div>
                 <div className="col-span-2 text-right">Amount</div>
                 <div className="col-span-1"></div>
               </div>
@@ -405,13 +493,15 @@ function SpendingContent() {
                   <div className="col-span-2">
                     <CategoryCell transaction={t} onSave={handleCategoryChange} />
                   </div>
+                  <div className="col-span-1">
+                    <TypeCell transaction={t} onSave={handleTypeSave} />
+                  </div>
                   <div className="col-span-1 text-xs truncate" style={{ color: "var(--muted)" }}>{t.accountName}</div>
-                  <div className="col-span-2">
+                  <div className="col-span-1">
                     <NotesCell transaction={t} onSave={handleNotesSave} />
                   </div>
-                  <div className="col-span-2 text-right text-sm font-bold font-mono"
-                    style={{ color: t.type === "credit" ? "#10b981" : "var(--foreground)" }}>
-                    {t.type === "credit" ? "+" : "-"}{formatCurrency(t.amount)}
+                  <div className="col-span-2 flex justify-end">
+                    <AmountCell transaction={t} onSave={handleAmountSave} />
                   </div>
                   <div className="col-span-1 flex justify-end">
                     <button
@@ -444,12 +534,9 @@ function SpendingContent() {
                         <p className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>
                           {t.description}
                         </p>
-                        <p
-                          className="text-sm font-bold font-mono flex-shrink-0"
-                          style={{ color: t.type === "credit" ? "#10b981" : "var(--foreground)" }}
-                        >
-                          {t.type === "credit" ? "+" : "-"}{formatCurrency(t.amount)}
-                        </p>
+                        <div className="flex-shrink-0">
+                          <AmountCell transaction={t} onSave={handleAmountSave} />
+                        </div>
                       </div>
                       <div className="flex items-center gap-2 mt-1 flex-wrap">
                         <span className="text-xs font-mono" style={{ color: "var(--muted)" }}>
@@ -458,6 +545,9 @@ function SpendingContent() {
                         <span className="text-xs" style={{ color: "var(--muted)" }}>·</span>
                         <div className="flex-shrink-0">
                           <CategoryCell transaction={t} onSave={handleCategoryChange} />
+                        </div>
+                        <div className="flex-shrink-0">
+                          <TypeCell transaction={t} onSave={handleTypeSave} />
                         </div>
                         <span className="text-xs truncate" style={{ color: "var(--muted)" }}>{t.accountName}</span>
                       </div>

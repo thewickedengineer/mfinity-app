@@ -5,7 +5,7 @@ import AdmZip from "adm-zip";
 import { parseExcelTransactions, parseInvestmentData } from "@/lib/parser";
 import { parsePDFWithMistral } from "@/lib/pdf-mistral-parser";
 import { categorizeTransactionsWithMistral } from "@/lib/categorizer";
-import { addTransactions, upsertAccount, addHoldings, addUpload } from "@/lib/store";
+import { addTransactions, upsertAccount, addHoldings, addUpload, getAccountById } from "@/lib/store";
 import { auth } from "@/lib/auth";
 import type { AccountType } from "@/lib/types";
 
@@ -19,7 +19,8 @@ async function processFile(
   entry: FileEntry,
   accountType: AccountType,
   accountName: string,
-  userId: string
+  userId: string,
+  isAdmin: boolean
 ): Promise<{ inserted: number; skipped: number; periodStart: string; periodEnd: string }> {
   const { buffer, filename } = entry;
   const isInvestment = accountType === "investment";
@@ -54,12 +55,25 @@ async function processFile(
       const addResult = await addTransactions(transactions, userId);
       inserted = addResult.inserted;
       skipped = addResult.skipped;
-      if (inserted > 0) {
-        const balance =
-          result.accountSummary.closingBalance ??
-          transactions.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0) -
-            transactions.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);
-        await upsertAccount({ id: accountId, name: accountName, type: accountType, balance, currency: "CAD" }, userId);
+
+      const txCredits = transactions.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0);
+      const txDebits  = transactions.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);
+      const statedClosingBalance = typeof result.accountSummary.closingBalance === "number" && result.accountSummary.closingBalance >= 0
+        ? result.accountSummary.closingBalance
+        : null;
+      const hasExplicitClosingBalance = accountType !== "credit_card" && statedClosingBalance !== null;
+
+      if (hasExplicitClosingBalance || inserted > 0) {
+        let balance: number;
+        const balanceDate = result.accountSummary.statementEndDate ?? periodEnd ?? undefined;
+        if (accountType === "credit_card") {
+          // Outstanding = previous balance (from statement) + current spends − current payments
+          const previousOutstanding = result.accountSummary.previousBalance ?? 0;
+          balance = previousOutstanding + txDebits - txCredits;
+        } else {
+          balance = statedClosingBalance !== null ? statedClosingBalance : txCredits - txDebits;
+        }
+        await upsertAccount({ id: accountId, name: accountName, type: accountType, balance, currency: "CAD", balanceDate }, userId);
       }
     }
   } else if (filename.endsWith(".xlsx") || filename.endsWith(".xls") || filename.endsWith(".csv")) {
@@ -87,9 +101,18 @@ async function processFile(
       inserted = addResult.inserted;
       skipped = addResult.skipped;
       if (inserted > 0) {
-        const credits = transactions.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0);
-        const debits = transactions.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);
-        await upsertAccount({ id: accountId, name: accountName, type: accountType, balance: credits - debits, currency: "CAD" }, userId);
+        const exCredits = transactions.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0);
+        const exDebits  = transactions.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);
+        let exBalance: number;
+        if (accountType === "credit_card") {
+          const existing = await getAccountById(accountId, userId, isAdmin);
+          const previousOutstanding = existing ? Math.abs(existing.balance) : 0;
+          exBalance = previousOutstanding + exDebits - exCredits;
+        } else {
+          exBalance = exCredits - exDebits;
+        }
+        const exBalanceDate = periodEnd ?? undefined;
+        await upsertAccount({ id: accountId, name: accountName, type: accountType, balance: exBalance, currency: "CAD", balanceDate: exBalanceDate }, userId);
       }
     }
   } else {
@@ -128,6 +151,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = session.user.id;
+    const isAdmin = (session.user as { isAdmin?: boolean }).isAdmin ?? false;
 
     const formData = await request.formData();
     const accountType = (formData.get("accountType") as AccountType) || "chequing";
@@ -162,7 +186,7 @@ export async function POST(request: NextRequest) {
     let overallEnd = "";
 
     for (const entry of fileEntries) {
-      const result = await processFile(entry, accountType, accountName, userId);
+      const result = await processFile(entry, accountType, accountName, userId, isAdmin);
       totalInserted += result.inserted;
       totalSkipped += result.skipped;
       if (!overallStart || result.periodStart < overallStart) overallStart = result.periodStart;

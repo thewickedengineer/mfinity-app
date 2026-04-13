@@ -66,30 +66,63 @@ export async function addTransactions(
 
 export async function updateTransaction(
   id: string,
-  patch: { category?: TransactionCategory; notes?: string },
+  patch: { category?: TransactionCategory; notes?: string; amount?: number; type?: "credit" | "debit" },
   userId: string,
   isAdmin: boolean
 ): Promise<void> {
   await ready();
   const sql = getSql();
-  if (patch.category !== undefined && patch.notes !== undefined) {
-    if (isAdmin) {
-      await sql`UPDATE transactions SET category = ${patch.category}, notes = ${patch.notes} WHERE id = ${id}`;
-    } else {
-      await sql`UPDATE transactions SET category = ${patch.category}, notes = ${patch.notes} WHERE id = ${id} AND user_id = ${userId}`;
-    }
-  } else if (patch.category !== undefined) {
-    if (isAdmin) {
-      await sql`UPDATE transactions SET category = ${patch.category} WHERE id = ${id}`;
-    } else {
-      await sql`UPDATE transactions SET category = ${patch.category} WHERE id = ${id} AND user_id = ${userId}`;
-    }
-  } else if (patch.notes !== undefined) {
-    if (isAdmin) {
-      await sql`UPDATE transactions SET notes = ${patch.notes} WHERE id = ${id}`;
-    } else {
-      await sql`UPDATE transactions SET notes = ${patch.notes} WHERE id = ${id} AND user_id = ${userId}`;
-    }
+
+  const fields: string[] = [];
+  if (patch.category !== undefined) fields.push("category");
+  if (patch.notes    !== undefined) fields.push("notes");
+  if (patch.amount   !== undefined) fields.push("amount");
+  if (patch.type     !== undefined) fields.push("type");
+  if (fields.length === 0) return;
+
+  const filter = isAdmin
+    ? sql`WHERE id = ${id}`
+    : sql`WHERE id = ${id} AND user_id = ${userId}`;
+
+  // Build SET clause dynamically
+  const sets = [];
+  if (fields.includes("category")) sets.push(sql`category = ${patch.category!}`);
+  if (fields.includes("notes"))    sets.push(sql`notes = ${patch.notes!}`);
+  if (fields.includes("amount"))   sets.push(sql`amount = ${patch.amount!}`);
+  if (fields.includes("type"))     sets.push(sql`type = ${patch.type!}`);
+
+  // postgres tagged template doesn't support dynamic SET directly, so use the same
+  // exhaustive approach but now includes type combinations
+  if (fields.includes("type") && fields.includes("category") && fields.includes("notes") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, category = ${patch.category!}, notes = ${patch.notes!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("category") && fields.includes("notes")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, category = ${patch.category!}, notes = ${patch.notes!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("category") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, category = ${patch.category!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("notes") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, notes = ${patch.notes!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("category")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, category = ${patch.category!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("notes")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, notes = ${patch.notes!} ${filter}`;
+  } else if (fields.includes("type") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET type = ${patch.type!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("type")) {
+    await sql`UPDATE transactions SET type = ${patch.type!} ${filter}`;
+  } else if (fields.includes("category") && fields.includes("notes") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET category = ${patch.category!}, notes = ${patch.notes!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("category") && fields.includes("notes")) {
+    await sql`UPDATE transactions SET category = ${patch.category!}, notes = ${patch.notes!} ${filter}`;
+  } else if (fields.includes("category") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET category = ${patch.category!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("notes") && fields.includes("amount")) {
+    await sql`UPDATE transactions SET notes = ${patch.notes!}, amount = ${patch.amount!} ${filter}`;
+  } else if (fields.includes("category")) {
+    await sql`UPDATE transactions SET category = ${patch.category!} ${filter}`;
+  } else if (fields.includes("notes")) {
+    await sql`UPDATE transactions SET notes = ${patch.notes!} ${filter}`;
+  } else if (fields.includes("amount")) {
+    await sql`UPDATE transactions SET amount = ${patch.amount!} ${filter}`;
   }
 }
 
@@ -150,40 +183,149 @@ export async function clearAccountTransactions(
           AND date < ${nextMonth}::date
           AND user_id = ${userId}
         RETURNING id`;
+
+  if (rows.length > 0) {
+    await recalculateAccountBalance(accountName, userId, isAdmin);
+  }
+
   return rows.length;
 }
 
+// Recompute an account's balance from its remaining transactions and persist it.
+export async function recalculateAccountBalance(
+  accountName: string,
+  userId: string,
+  isAdmin: boolean
+): Promise<number> {
+  await ready();
+  const sql = getSql();
+
+  // Fetch account type from the accounts table
+  const accRows = isAdmin
+    ? await sql<{ id: string; type: string }[]>`
+        SELECT id, type FROM accounts WHERE name = ${accountName} LIMIT 1`
+    : await sql<{ id: string; type: string }[]>`
+        SELECT id, type FROM accounts WHERE name = ${accountName} AND user_id = ${userId} LIMIT 1`;
+
+  if (accRows.length === 0) return 0;
+  const { id: accountId, type: accountType } = accRows[0];
+
+  if (accountType === "investment") return 0; // investment balance comes from holdings
+
+  // Sum remaining transactions for this account
+  const txRows = isAdmin
+    ? await sql<{ type: string; amount: string }[]>`
+        SELECT type, amount FROM transactions WHERE account_name = ${accountName}`
+    : await sql<{ type: string; amount: string }[]>`
+        SELECT type, amount FROM transactions WHERE account_name = ${accountName} AND user_id = ${userId}`;
+
+  const credits = txRows.filter((r) => r.type === "credit").reduce((s, r) => s + parseFloat(r.amount), 0);
+  const debits  = txRows.filter((r) => r.type === "debit").reduce((s, r) => s + parseFloat(r.amount), 0);
+
+  // CC balance = amount spent − amount paid (positive = still owed, capped at 0 if overpaid)
+  // Non-CC balance = credits − debits (money in minus money out)
+  let balance = accountType === "credit_card" ? debits - credits : credits - debits;
+  if (accountType === "credit_card" && balance < 0) balance = 0;
+
+  await sql`UPDATE accounts SET balance = ${balance} WHERE id = ${accountId}`;
+
+  return balance;
+}
+
+// Recalculate balances for every non-investment account belonging to the user (or all users if admin).
+export async function recalculateAllAccountBalances(userId: string, isAdmin: boolean): Promise<void> {
+  await ready();
+  const sql = getSql();
+
+  const accounts = isAdmin
+    ? await sql<{ name: string; type: string }[]>`SELECT name, type FROM accounts WHERE type != 'investment'`
+    : await sql<{ name: string; type: string }[]>`SELECT name, type FROM accounts WHERE user_id = ${userId} AND type != 'investment'`;
+
+  for (const acc of accounts) {
+    await recalculateAccountBalance(acc.name, userId, isAdmin);
+  }
+}
+
 // ── Accounts ────────────────────────────────────────────────────────────────
+
+type AccountRow = {
+  id: string; name: string; type: string; balance: string;
+  currency: string; balance_date: string | null;
+};
+
+export async function getAccountById(
+  accountId: string,
+  userId: string,
+  isAdmin: boolean
+): Promise<Account | null> {
+  await ready();
+  const sql = getSql();
+  const rows = isAdmin
+    ? await sql<AccountRow[]>`SELECT * FROM accounts WHERE id = ${accountId} LIMIT 1`
+    : await sql<AccountRow[]>`SELECT * FROM accounts WHERE id = ${accountId} AND user_id = ${userId} LIMIT 1`;
+  if (rows.length === 0) return null;
+  const r = rows[0];
+  const type = r.type as Account["type"];
+  const rawBalance = parseFloat(r.balance);
+  const balance = type === "credit_card" ? -Math.abs(rawBalance) : rawBalance;
+  return { id: r.id, name: r.name, type, balance, currency: r.currency, balanceDate: r.balance_date ?? undefined };
+}
+
+// Kept for backwards compatibility — resolves name to id then delegates
+export async function getAccountByName(
+  accountName: string,
+  userId: string,
+  isAdmin: boolean
+): Promise<Account | null> {
+  const accountId = accountName.toLowerCase().replace(/\s+/g, "-");
+  return getAccountById(accountId, userId, isAdmin);
+}
 
 export async function getAccounts(userId: string, isAdmin: boolean): Promise<Account[]> {
   await ready();
   const sql = getSql();
   const rows = isAdmin
-    ? await sql<{ id: string; name: string; type: string; balance: string; currency: string }[]>`
-        SELECT * FROM accounts ORDER BY name`
-    : await sql<{ id: string; name: string; type: string; balance: string; currency: string }[]>`
-        SELECT * FROM accounts WHERE user_id = ${userId} ORDER BY name`;
+    ? await sql<AccountRow[]>`SELECT * FROM accounts ORDER BY name`
+    : await sql<AccountRow[]>`SELECT * FROM accounts WHERE user_id = ${userId} ORDER BY name`;
 
-  return rows.map((r) => ({
-    id: r.id,
-    name: r.name,
-    type: r.type as Account["type"],
-    balance: parseFloat(r.balance),
-    currency: r.currency,
-  }));
+  return rows.map((r) => {
+    const type = r.type as Account["type"];
+    const rawBalance = parseFloat(r.balance);
+    // Credit card balances are liabilities — always display as non-positive
+    const balance = type === "credit_card" ? -Math.abs(rawBalance) : rawBalance;
+    return { id: r.id, name: r.name, type, balance, currency: r.currency, balanceDate: r.balance_date ?? undefined };
+  });
 }
 
 export async function upsertAccount(account: Account, userId: string): Promise<void> {
   await ready();
   const sql = getSql();
+  const bd = account.balanceDate ?? null;
   await sql`
-    INSERT INTO accounts (id, name, type, balance, currency, user_id)
-    VALUES (${account.id}, ${account.name}, ${account.type}, ${account.balance}, ${account.currency}, ${userId})
+    INSERT INTO accounts (id, name, type, balance, currency, user_id, balance_date)
+    VALUES (${account.id}, ${account.name}, ${account.type}, ${account.balance}, ${account.currency}, ${userId}, ${bd})
     ON CONFLICT (id) DO UPDATE
       SET name     = EXCLUDED.name,
           type     = EXCLUDED.type,
-          balance  = EXCLUDED.balance,
-          currency = EXCLUDED.currency
+          currency = EXCLUDED.currency,
+          -- For chequing/savings: only overwrite balance+date when the incoming statement is newer.
+          -- Credit card and investment always take the latest value.
+          balance = CASE
+            WHEN EXCLUDED.type IN ('chequing', 'savings', 'credit_card')
+              AND accounts.balance_date IS NOT NULL
+              AND EXCLUDED.balance_date IS NOT NULL
+              AND EXCLUDED.balance_date < accounts.balance_date
+            THEN accounts.balance
+            ELSE EXCLUDED.balance
+          END,
+          balance_date = CASE
+            WHEN EXCLUDED.type IN ('chequing', 'savings', 'credit_card')
+              AND accounts.balance_date IS NOT NULL
+              AND EXCLUDED.balance_date IS NOT NULL
+              AND EXCLUDED.balance_date < accounts.balance_date
+            THEN accounts.balance_date
+            ELSE EXCLUDED.balance_date
+          END
   `;
 }
 

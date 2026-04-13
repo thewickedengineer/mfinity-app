@@ -110,6 +110,7 @@ export async function ensureSchema() {
   await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS notes TEXT`;
   await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS balance_date TEXT`;
   await sql`ALTER TABLE holdings     ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
   await sql`ALTER TABLE uploads      ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
 

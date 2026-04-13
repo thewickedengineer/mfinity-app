@@ -13,6 +13,7 @@ const CATEGORY_DESCRIPTIONS = `
 - food_dining: restaurants, fast food, takeout (Swiggy, Zomato, DoorDash, UberEats)
 - shopping: retail and e-commerce (Amazon, Flipkart, Walmart, eBay, Myntra)
 - health: pharmacy, hospital, clinic, doctor, dental, lab tests
+- insurance: insurance, home insurance, car insurance, medical insurance, pet insurance
 - cafe: coffee shops, bakeries, tea (Starbucks, Tim Hortons, Costa)
 - activities: gym, fitness, yoga, sports clubs, recreation
 - education: school, university, online courses (Udemy, Coursera), books
