@@ -1,27 +1,31 @@
 import postgres from "postgres";
 import bcrypt from "bcryptjs";
 
-// Singleton — created lazily on first query, not at module-load time
-const globalForDb = globalThis as unknown as { _sql: ReturnType<typeof postgres> | undefined };
+// Module-level singleton — survives across requests within the same serverless instance.
+// globalThis is used as a secondary store so the same client survives HMR reloads in dev.
+type SqlClient = ReturnType<typeof postgres>;
+const g = globalThis as typeof globalThis & { __pgClient?: SqlClient };
 
-export function getSql() {
-  if (globalForDb._sql) return globalForDb._sql;
+let _client: SqlClient | undefined = g.__pgClient;
+
+export function getSql(): SqlClient {
+  if (_client) return _client;
 
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error("DATABASE_URL is not set in .env.local");
+  if (!url) throw new Error("DATABASE_URL is not set");
 
-  const instance = postgres(url, {
+  _client = postgres(url, {
     ssl: { rejectUnauthorized: false },
-    max: 10,
+    max: 1,           // one connection per serverless instance — prevents pool growth across Vercel invocations
     idle_timeout: 20,
     connect_timeout: 10,
+    prepare: false,   // required for Supabase PgBouncer transaction-mode pooler
   });
 
-  if (process.env.NODE_ENV !== "production") {
-    globalForDb._sql = instance;
-  }
+  // Persist on globalThis so dev HMR re-imports reuse the same pool
+  g.__pgClient = _client;
 
-  return instance;
+  return _client;
 }
 
 // ── Schema bootstrap (idempotent) ───────────────────────────────────────────

@@ -3,7 +3,7 @@ import { categorizeTransaction } from "./parser";
 import type { Transaction, TransactionCategory } from "./types";
 
 const VALID_CATEGORIES: TransactionCategory[] = [
-  "investment", "food_dining", "shopping", "health", "cafe", "activities",
+  "investment", "food_dining", "shopping", "health", "cafe", "activities", "insurance",
   "education", "money_transfer", "bills_utilities", "transport", "entertainment",
   "groceries", "rent_mortgage", "salary", "interest", "dividend", "refund", "other",
 ];

@@ -228,12 +228,12 @@ export default function SpendingPage() {
 
 function SpendingContent() {
   const searchParams = useSearchParams();
-  const [month, setMonth] = useState(getCurrentMonth());
+  const [month, setMonth] = useState(searchParams.get("month") || getCurrentMonth());
   const [transactions, setTransactions] = useState<Transaction[]>([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
-  const [categoryFilter, setCategoryFilter] = useState<TransactionCategory | "">("");
+  const [categoryFilter, setCategoryFilter] = useState<TransactionCategory | "">((searchParams.get("category") as TransactionCategory) || "");
   const [showUpload, setShowUpload] = useState(searchParams.get("upload") === "true");
 
   // Confirmation dialog state
@@ -245,6 +245,8 @@ function SpendingContent() {
 
   const fetchTransactions = useCallback(async () => {
     setLoading(true);
+    setTransactions([]);
+    setTotal(0);
     const params = new URLSearchParams({ month, limit: "500" });
     if (categoryFilter) params.set("category", categoryFilter);
     try {

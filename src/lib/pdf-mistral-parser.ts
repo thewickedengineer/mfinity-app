@@ -31,7 +31,7 @@ export async function extractMarkdownFromPDF(pdfBuffer: Buffer): Promise<string>
 
 // ── Step 2: Markdown → structured JSON via Mistral chat ───────────────────
 
-const VALID_CATEGORIES = `investment, food_dining, shopping, health, cafe, activities, education, money_transfer, bills_utilities, transport, entertainment, groceries, rent_mortgage, salary, interest, dividend, refund, other`;
+const VALID_CATEGORIES = `investment, food_dining, shopping, health, cafe, activities, insurance, education, money_transfer, bills_utilities, transport, entertainment, groceries, rent_mortgage, salary, interest, dividend, refund, other`;
 
 const TRANSACTION_SCHEMA = `{
   "accountSummary": {
@@ -46,7 +46,7 @@ const TRANSACTION_SCHEMA = `{
     {
       "date": "YYYY-MM-DD",
       "description": "transaction description",
-      "amount": number (always positive, no symbols or commas),
+      "amount": number with exactly 2 decimal places, always positive (e.g. 1234.56),
       "type": "credit" or "debit",
       "category": "one of: ${VALID_CATEGORIES}"
     }
@@ -84,8 +84,8 @@ async function parseMarkdownWithMistral(
 - Use 0 for unavailable numeric fields
 - Return ONLY valid JSON, no markdown fences`
     : `- Extract EVERY actual transaction (don't skip any)
-- CRITICAL — accountSummary.closingBalance: scan the ENTIRE document for the account's final balance at the end of the statement period. Look for ANY of these exact labels: "Account Closing Balance", "Closing Balance", "Ending Balance", "Balance at End of Period", "New Balance". Extract that dollar amount as a positive number. This is MANDATORY — do not return null if any such label appears anywhere in the document.
-- CRITICAL — accountSummary.previousBalance: for credit card statements, scan the document for the carry-over balance from the prior billing cycle. Look for ANY of these labels: "Previous Balance", "Previous Statement Balance", "Previous Month Balance", "Last Statement Balance", "Balance from Previous Statement", "Opening Balance". Extract that dollar amount as a positive number. This is MANDATORY for credit card statements — do not return null if any such label appears.
+- CRITICAL — accountSummary.closingBalance: scan the ENTIRE document for the account's final balance at the end of the statement period. Look for ANY of these exact labels: "Account Closing Balance", "Closing Balance", "Ending Balance", "Balance at End of Period", "New Balance". Extract that dollar amount as a positive number with 2 decimal places. This is MANDATORY — do not return null if any such label appears anywhere in the document.
+- CRITICAL — accountSummary.previousBalance: for credit card statements, scan the document for the carry-over balance from the prior billing cycle. Look for ANY of these labels: "Previous Balance", "Previous Statement Balance", "Previous Month Balance", "Last Statement Balance", "Balance from Previous Statement", "Opening Balance". Extract that dollar amount as a positive number with 2 decimal places. This is MANDATORY for credit card statements — do not return null if any such label appears.
 - accountSummary.statementEndDate: the last date of the statement period in YYYY-MM-DD format.
 - The transactions[] array contains ONLY actual money movements (purchases, payments, deposits, withdrawals, fees, interest charges). NEVER add balance summary rows to transactions[].
 - The following lines are NEVER transactions — capture their values in accountSummary fields but do NOT add them to transactions[]:
@@ -93,6 +93,13 @@ async function parseMarkdownWithMistral(
   "Carried Forward", "Opening Balance", "Account Opening Balance",
   "Closing Balance", "Account Closing Balance", "Ending Balance", "New Balance", "Balance at End of Period"
 - Dates in YYYY-MM-DD format
+- CRITICAL — you MUST preserve decimal points in every monetary amount. This is the single most important rule for amounts:
+  - Canadian bank statements use period (.) as the decimal separator and comma (,) as the thousands separator
+  - OCR text often drops or obscures the decimal point — you must identify and restore it from context
+  - Every amount MUST be output with exactly 2 decimal places: e.g. 1234.56, 5.00, 120.00
+  - If the OCR text shows "1,234 56", "1234 56", "123456", or "1,23456" where the statement clearly shows "$1,234.56", you MUST output 1234.56 — never 123456
+  - Look at the surrounding amounts in the statement to determine the correct magnitude; a transaction for groceries will never be $5000.00 when it should be $50.00
+  - NEVER output an amount as a bare integer with no decimal point — if you are unsure of the cents, append ".00"
 - Always output amount as a positive number (no symbols, no commas, no minus sign)
 - Determine direction using type, not sign:
   - type = "credit" for money IN to the account (deposits, refunds, payments received, salary, interest earned, cashback)
@@ -101,6 +108,7 @@ async function parseMarkdownWithMistral(
   - A purchase or charge → type = "debit"
   - A payment made to the card, a refund, or a credit → type = "credit"
   - If the raw statement shows a MINUS sign or CR indicator on an amount, that line is a credit (money returned or paid into the card account) — set type = "credit"
+  - CRITICAL — payment transactions MUST be included: lines such as "PAYMENT - THANK YOU", "PAYMENT THANK YOU", "INTERNET BANKING PAYMENT", "ONLINE PAYMENT", "CREDIT CARD PAYMENT", "PAYMENT RECEIVED", "AUTOMATED PAYMENT", or any line containing the word "PAYMENT" with an associated dollar amount are real transactions that MUST appear in transactions[] with type = "credit". Do NOT skip or omit them.
 - category: choose the BEST match from: ${VALID_CATEGORIES}
   - salary: payroll, direct deposit, employment income
   - food_dining: restaurants, fast food, takeout apps
@@ -235,8 +243,8 @@ export async function parsePDFWithMistral(
       accountNumber:    summary.accountNumber    as string | undefined,
       statementPeriod:  summary.statementPeriod  as string | undefined,
       statementEndDate: summary.statementEndDate as string | undefined,
-      previousBalance:  typeof summary.previousBalance === "number" && summary.previousBalance >= 0
-        ? summary.previousBalance : undefined,
+      previousBalance:  typeof summary.previousBalance === "number" && summary.previousBalance !== 0
+        ? Math.abs(summary.previousBalance) : undefined,
       closingBalance,
       totalValue:       summary.totalValue       as number | undefined,
       statementDate:    summary.statementDate    as string | undefined,

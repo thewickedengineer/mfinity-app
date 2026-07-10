@@ -2,7 +2,7 @@
 
 import {
   TrendingUp, UtensilsCrossed, ShoppingBag, Heart, Coffee,
-  Dumbbell, GraduationCap, ArrowLeftRight, Zap, Car,
+  Dumbbell, ShieldCheck, GraduationCap, ArrowLeftRight, Zap, Car,
   Film, ShoppingCart, Home, Banknote, Percent,
   CircleDollarSign, RotateCcw, MoreHorizontal,
 } from "lucide-react";
@@ -11,7 +11,7 @@ import { CATEGORY_CONFIG } from "@/lib/types";
 
 const iconMap: Record<string, React.ComponentType<{ className?: string; style?: React.CSSProperties }>> = {
   TrendingUp, UtensilsCrossed, ShoppingBag, Heart, Coffee,
-  Dumbbell, GraduationCap, ArrowLeftRight, Zap, Car,
+  Dumbbell, ShieldCheck, GraduationCap, ArrowLeftRight, Zap, Car,
   Film, ShoppingCart, Home, Banknote, Percent,
   CircleDollarSign, RotateCcw, MoreHorizontal,
 };

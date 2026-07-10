@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
+import { useRouter } from "next/navigation";
 import {
   PieChart, Pie, Cell, ResponsiveContainer, Tooltip,
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Legend,
@@ -12,7 +13,7 @@ import { CategoryIcon } from "@/components/category-icon";
 import { formatCurrency } from "@/lib/utils";
 import { CATEGORY_CONFIG } from "@/lib/types";
 import type { DashboardData } from "@/lib/types";
-import { TrendingUp, TrendingDown, Target, Wallet } from "lucide-react";
+import { TrendingUp, TrendingDown, Target, PiggyBank } from "lucide-react";
 
 function getCurrentMonth() {
   const d = new Date();
@@ -30,6 +31,7 @@ const CHART_TOOLTIP_STYLE = {
 };
 
 export default function InsightsPage() {
+  const router = useRouter();
   const [month, setMonth] = useState(getCurrentMonth());
   const [chartYear, setChartYear] = useState(new Date().getFullYear());
   const [monthData, setMonthData] = useState<DashboardData | null>(null);
@@ -39,6 +41,7 @@ export default function InsightsPage() {
 
   const fetchMonthData = useCallback(async () => {
     setMonthLoading(true);
+    setMonthData(null);
     try {
       const res = await fetch(`/api/dashboard?month=${month}`);
       setMonthData(await res.json());
@@ -47,6 +50,10 @@ export default function InsightsPage() {
     }
     setMonthLoading(false);
   }, [month]);
+
+  function goToCategory(category: string) {
+    router.push(`/spending?category=${category}&month=${month}`);
+  }
 
   const fetchYearData = useCallback(async () => {
     setYearLoading(true);
@@ -104,7 +111,7 @@ export default function InsightsPage() {
             <MetricCard label="Total Income" value={formatCurrency(monthData?.currentYearIncome || 0)} icon={<TrendingUp className="w-5 h-5" />} color="#10b981" loading={monthLoading} />
             <MetricCard label="Total Spending" value={formatCurrency(monthData?.currentYearSpending || 0)} icon={<TrendingDown className="w-5 h-5" />} color="#ef4444" loading={monthLoading} />
             <MetricCard label="Savings Rate" value={`${savingsRate.toFixed(1)}%`} icon={<Target className="w-5 h-5" />} color={savingsRate >= 20 ? "#10b981" : "#f59e0b"} loading={monthLoading} />
-            <MetricCard label="Net Worth" value={formatCurrency(monthData?.netWorth || 0)} icon={<Wallet className="w-5 h-5" />} color="#3b82f6" loading={monthLoading} />
+            <MetricCard label="Investments" value={formatCurrency(monthData?.investmentSpending || 0)} icon={<PiggyBank className="w-5 h-5" />} color="#10b981" loading={monthLoading} />
           </div>
 
           {/* Spending Breakdown */}
@@ -127,6 +134,8 @@ export default function InsightsPage() {
                           paddingAngle={3}
                           dataKey="value"
                           stroke="none"
+                          style={{ cursor: "pointer" }}
+                          onClick={(entry) => goToCategory((entry as unknown as { category: string }).category)}
                         >
                           {pieData.map((entry, i) => (
                             <Cell key={i} fill={entry.color} />
@@ -141,7 +150,12 @@ export default function InsightsPage() {
                   </div>
                   <div className="flex-1 space-y-2 max-h-56 overflow-y-auto">
                     {pieData.map((item) => (
-                      <div key={item.category} className="flex items-center gap-2.5">
+                      <div
+                        key={item.category}
+                        className="flex items-center gap-2.5 cursor-pointer hover:opacity-75 transition-opacity"
+                        onClick={() => goToCategory(item.category)}
+                        title={`View ${item.name} transactions`}
+                      >
                         <div className="w-3 h-3 rounded-full flex-shrink-0" style={{ backgroundColor: item.color }} />
                         <span className="text-xs flex-1 truncate" style={{ color: "var(--muted)" }}>{item.name}</span>
                         <span className="text-xs font-bold font-mono" style={{ color: "var(--foreground)" }}>
@@ -168,8 +182,10 @@ export default function InsightsPage() {
                   {pieData.map((item, idx) => (
                     <div
                       key={item.category}
-                      className="flex items-center gap-3 p-3 rounded-xl animate-fade-in"
+                      className="flex items-center gap-3 p-3 rounded-xl animate-fade-in cursor-pointer transition-opacity hover:opacity-75"
                       style={{ animationDelay: `${idx * 50}ms`, background: "var(--muted-bg)" }}
+                      onClick={() => goToCategory(item.category)}
+                      title={`View ${item.name} transactions`}
                     >
                       <span className="text-xs font-bold w-5 text-right" style={{ color: "var(--muted)" }}>#{idx + 1}</span>
                       <CategoryIcon category={item.category} size="sm" />

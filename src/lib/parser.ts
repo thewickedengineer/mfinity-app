@@ -9,6 +9,7 @@ const CATEGORY_KEYWORDS: Record<TransactionCategory, string[]> = {
   health: ["hospital", "pharmacy", "medical", "doctor", "health", "clinic", "dental", "lab", "apollo", "medplus"],
   cafe: ["cafe", "coffee", "starbucks", "costa", "tim hortons", "tea", "bakery"],
   activities: ["gym", "fitness", "sport", "yoga", "swim", "club", "recreation"],
+  insurance: ["insurance", "insur", "allstate", "manulife", "sunlife", "desjardins", "intact"],
   education: ["school", "university", "college", "tuition", "course", "udemy", "coursera", "education", "book"],
   money_transfer: ["transfer", "e-transfer", "interac", "wire", "upi", "neft", "imps", "rtgs", "etransfer"],
   bills_utilities: ["electricity", "water", "gas", "internet", "phone", "mobile", "bill", "utility", "hydro", "telecom", "airtel", "jio", "rogers"],

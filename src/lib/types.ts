@@ -7,6 +7,7 @@ export type TransactionCategory =
   | "health"
   | "cafe"
   | "activities"
+  | "insurance"
   | "education"
   | "money_transfer"
   | "bills_utilities"
@@ -72,6 +73,7 @@ export interface DashboardData {
   totalCreditCardOutstanding: number;
   currentYearSpending: number;
   currentYearIncome: number;
+  investmentSpending: number;
   netWorth: number;
   spendingByCategory: { category: TransactionCategory; amount: number; percentage: number }[];
   monthlyTrend: { month: string; income: number; spending: number }[];
@@ -86,6 +88,7 @@ export const CATEGORY_CONFIG: Record<TransactionCategory, { label: string; icon:
   health: { label: "Health", icon: "Heart", color: "#ef4444" },
   cafe: { label: "Cafe", icon: "Coffee", color: "#d97706" },
   activities: { label: "Activities", icon: "Dumbbell", color: "#ec4899" },
+  insurance: { label: "Insurance", icon: "ShieldCheck", color: "#0284c7" },
   education: { label: "Education", icon: "GraduationCap", color: "#6366f1" },
   money_transfer: { label: "Money Transfer", icon: "ArrowLeftRight", color: "#0ea5e9" },
   bills_utilities: { label: "Bills & Utilities", icon: "Zap", color: "#eab308" },

@@ -44,6 +44,9 @@ export async function GET(request: NextRequest) {
     ? transactions.filter((t) => getMonthKey(t.date) === monthParam)
     : yearTransactions;
 
+  const investmentSpending = statsTransactions
+    .filter((t) => t.type === "debit" && t.category === "investment")
+    .reduce((sum, t) => sum + t.amount, 0);
   const currentYearSpending = statsTransactions
     .filter((t) => t.type === "debit")
     .reduce((sum, t) => sum + t.amount, 0);
@@ -95,6 +98,7 @@ export async function GET(request: NextRequest) {
     totalCreditCardOutstanding,
     currentYearSpending,
     currentYearIncome,
+    investmentSpending,
     netWorth,
     spendingByCategory,
     monthlyTrend,
