@@ -298,6 +298,25 @@ function SpendingContent() {
     });
   }
 
+  async function handleRecurringToggle(id: string, isRecurring: boolean) {
+    setTransactions((prev) => prev.map((t) => {
+      if (t.id === id) return { ...t, isRecurring };
+      // Propagate optimistically: if marking as recurring, flag matching transactions too
+      if (isRecurring) {
+        const target = prev.find((x) => x.id === id);
+        if (target && t.description === target.description && t.amount === target.amount) {
+          return { ...t, isRecurring: true };
+        }
+      }
+      return t;
+    }));
+    await fetch(`/api/transactions/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ isRecurring }),
+    });
+  }
+
   async function handleDeleteConfirmed() {
     if (confirm?.type !== "delete" || !confirm.txId) return;
     const id = confirm.txId;
@@ -471,7 +490,7 @@ function SpendingContent() {
                 <div className="col-span-1">Account</div>
                 <div className="col-span-1">Notes</div>
                 <div className="col-span-2 text-right">Amount</div>
-                <div className="col-span-1"></div>
+                <div className="col-span-1 text-center" title="Recurring">R / Del</div>
               </div>
 
               {filtered.map((t, idx) => (
@@ -505,7 +524,21 @@ function SpendingContent() {
                   <div className="col-span-2 flex justify-end">
                     <AmountCell transaction={t} onSave={handleAmountSave} />
                   </div>
-                  <div className="col-span-1 flex justify-end">
+                  <div className="col-span-1 flex justify-end items-center gap-1">
+                    <button
+                      onClick={() => handleRecurringToggle(t.id, !t.isRecurring)}
+                      title={t.isRecurring ? "Recurring — click to unmark" : "Mark as recurring"}
+                      className="text-xs font-bold w-6 h-6 rounded-md flex items-center justify-center transition-all"
+                      style={{
+                        background: t.isRecurring ? "rgba(99,102,241,0.15)" : "transparent",
+                        color: t.isRecurring ? "#6366f1" : "var(--muted)",
+                        border: `1px solid ${t.isRecurring ? "#6366f1" : "transparent"}`,
+                      }}
+                      onMouseEnter={(e) => { if (!t.isRecurring) e.currentTarget.style.borderColor = "var(--border)"; }}
+                      onMouseLeave={(e) => { if (!t.isRecurring) e.currentTarget.style.borderColor = "transparent"; }}
+                    >
+                      R
+                    </button>
                     <button
                       onClick={() => setConfirm({ type: "delete", txId: t.id })}
                       title="Delete this transaction"
@@ -551,6 +584,18 @@ function SpendingContent() {
                         <div className="flex-shrink-0">
                           <TypeCell transaction={t} onSave={handleTypeSave} />
                         </div>
+                        <button
+                          onClick={() => handleRecurringToggle(t.id, !t.isRecurring)}
+                          title={t.isRecurring ? "Recurring — click to unmark" : "Mark as recurring"}
+                          className="text-xs font-bold w-5 h-5 rounded flex-shrink-0 flex items-center justify-center transition-all"
+                          style={{
+                            background: t.isRecurring ? "rgba(99,102,241,0.15)" : "transparent",
+                            color: t.isRecurring ? "#6366f1" : "var(--muted)",
+                            border: `1px solid ${t.isRecurring ? "#6366f1" : "var(--border)"}`,
+                          }}
+                        >
+                          R
+                        </button>
                         <span className="text-xs truncate" style={{ color: "var(--muted)" }}>{t.accountName}</span>
                       </div>
                       <div className="flex items-center justify-between mt-1.5">

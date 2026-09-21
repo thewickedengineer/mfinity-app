@@ -32,6 +32,7 @@ export interface Transaction {
   accountName: string;
   uploadId: string;
   notes?: string;
+  isRecurring?: boolean;
 }
 
 export interface Account {

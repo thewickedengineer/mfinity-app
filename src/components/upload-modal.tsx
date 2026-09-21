@@ -37,6 +37,7 @@ function fileIcon(name: string) {
 
 interface ReviewRow extends Transaction {
   selected: boolean;
+  isRecurring: boolean;
 }
 
 export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
@@ -138,10 +139,11 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
       const reviewRows: ReviewRow[] = (data.transactions as Transaction[]).map((t) => ({
         ...t,
         selected: true,
+        isRecurring: t.isRecurring ?? false,
       }));
       setRows(reviewRows);
       setStatementSummary({
-        previousBalance: typeof data.previousBalance === "number" && data.previousBalance >= 0 ? data.previousBalance : undefined,
+        previousBalance: typeof data.previousBalance === "number" ? data.previousBalance : undefined,
         closingBalance: typeof data.closingBalance === "number" && data.closingBalance >= 0 ? data.closingBalance : undefined,
         statementEndDate: typeof data.statementEndDate === "string" ? data.statementEndDate : undefined,
       });
@@ -213,6 +215,10 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
 
   function toggleRowType(id: string) {
     setRows((prev) => prev.map((r) => r.id === id ? { ...r, type: r.type === "credit" ? "debit" : "credit" } : r));
+  }
+
+  function toggleRowRecurring(id: string) {
+    setRows((prev) => prev.map((r) => r.id === id ? { ...r, isRecurring: !r.isRecurring } : r));
   }
 
   // ── Sizing: wide for review, normal otherwise ──
@@ -418,8 +424,23 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
                         )}
                       </span>
                     </div>
-                    <div className="flex items-center gap-4 pl-7 text-xs" style={{ color: "var(--muted)" }}>
-                      <span>Previous: <span className="font-mono">{formatCurrency(previousOutstanding)}</span></span>
+                    <div className="flex items-center gap-4 pl-7 text-xs flex-wrap" style={{ color: "var(--muted)" }}>
+                      <label className="flex items-center gap-1.5">
+                        Previous:
+                        <input
+                          type="number"
+                          step="0.01"
+                          value={statementSummary.previousBalance ?? 0}
+                          onChange={(e) => {
+                            const val = parseFloat(e.target.value);
+                            setStatementSummary((prev) => ({ ...prev, previousBalance: isNaN(val) ? 0 : val }));
+                          }}
+                          className="font-mono text-xs px-1.5 py-0.5 rounded-md focus:outline-none w-24"
+                          style={{ background: "var(--card)", color: "var(--foreground)", border: "1px solid var(--border)" }}
+                          onFocus={(e) => (e.currentTarget.style.borderColor = "var(--primary)")}
+                          onBlur={(e) => (e.currentTarget.style.borderColor = "var(--border)")}
+                        />
+                      </label>
                       <span>+ Spends: <span className="font-mono">{formatCurrency(selectedDebits)}</span></span>
                       <span>− Payments: <span className="font-mono">{formatCurrency(selectedCredits)}</span></span>
                     </div>
@@ -485,12 +506,13 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
               <div className="hidden md:block overflow-y-auto" style={{ maxHeight: "calc(92vh - 220px)" }}>
                 {/* Table header */}
                 <div className="grid gap-2 px-6 py-2.5 text-xs font-semibold uppercase tracking-wider sticky top-0"
-                  style={{ background: "var(--card)", borderBottom: "1px solid var(--border)", color: "var(--muted)", gridTemplateColumns: "2rem 5rem 1fr 9rem 2.5rem 7rem" }}>
+                  style={{ background: "var(--card)", borderBottom: "1px solid var(--border)", color: "var(--muted)", gridTemplateColumns: "2rem 5rem 1fr 9rem 2.5rem 2rem 7rem" }}>
                   <div />
                   <div>Date</div>
                   <div>Description</div>
                   <div>Category</div>
                   <div>Type</div>
+                  <div title="Recurring">R</div>
                   <div className="text-right">Amount</div>
                 </div>
 
@@ -499,7 +521,7 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
                     key={row.id}
                     className="grid gap-2 px-6 py-2.5 items-center transition-colors"
                     style={{
-                      gridTemplateColumns: "2rem 5rem 1fr 9rem 2.5rem 7rem",
+                      gridTemplateColumns: "2rem 5rem 1fr 9rem 2.5rem 2rem 7rem",
                       borderBottom: "1px solid var(--border)",
                       opacity: row.selected ? 1 : 0.4,
                     }}
@@ -536,6 +558,19 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
                       }}
                     >
                       {row.type === "credit" ? "CR" : "DR"}
+                    </button>
+
+                    <button
+                      onClick={() => toggleRowRecurring(row.id)}
+                      title={row.isRecurring ? "Recurring — click to unmark" : "Mark as recurring"}
+                      className="text-xs font-bold w-6 h-6 rounded-md flex items-center justify-center transition-all"
+                      style={{
+                        background: row.isRecurring ? "rgba(99,102,241,0.15)" : "transparent",
+                        color: row.isRecurring ? "#6366f1" : "var(--muted)",
+                        border: `1px solid ${row.isRecurring ? "#6366f1" : "var(--border)"}`,
+                      }}
+                    >
+                      R
                     </button>
 
                     <input
@@ -589,6 +624,18 @@ export function UploadModal({ open, onClose, onSuccess }: UploadModalProps) {
                           }}
                         >
                           {row.type === "credit" ? "CR" : "DR"}
+                        </button>
+                        <button
+                          onClick={() => toggleRowRecurring(row.id)}
+                          title={row.isRecurring ? "Recurring — click to unmark" : "Mark as recurring"}
+                          className="text-xs font-bold w-6 h-6 rounded-md flex-shrink-0 flex items-center justify-center transition-all"
+                          style={{
+                            background: row.isRecurring ? "rgba(99,102,241,0.15)" : "transparent",
+                            color: row.isRecurring ? "#6366f1" : "var(--muted)",
+                            border: `1px solid ${row.isRecurring ? "#6366f1" : "var(--border)"}`,
+                          }}
+                        >
+                          R
                         </button>
                         <input
                           type="number"

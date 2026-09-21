@@ -5,6 +5,7 @@ import AdmZip from "adm-zip";
 import { parseExcelTransactions } from "@/lib/parser";
 import { parsePDFWithMistral } from "@/lib/pdf-mistral-parser";
 import { categorizeTransactionsWithMistral } from "@/lib/categorizer";
+import { detectRecurringIds } from "@/lib/store";
 import { auth } from "@/lib/auth";
 import type { AccountType, Transaction } from "@/lib/types";
 
@@ -109,8 +110,19 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Detect recurring transactions against existing DB history
+    const recurringIds = await detectRecurringIds(
+      allTransactions.map((t) => ({ id: t.id, description: t.description, amount: t.amount, date: t.date })),
+      session.user.id
+    );
+
+    const annotated = allTransactions.map((t) => ({
+      ...t,
+      isRecurring: recurringIds.has(t.id) ? true : (t.isRecurring ?? false),
+    }));
+
     return NextResponse.json({
-      transactions: allTransactions,
+      transactions: annotated,
       fileCount: fileEntries.length,
       previousBalance,
       closingBalance,

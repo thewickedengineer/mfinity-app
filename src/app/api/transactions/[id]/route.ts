@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { updateTransaction, deleteTransaction } from "@/lib/store";
+import { updateTransaction, deleteTransaction, setTransactionRecurring } from "@/lib/store";
 import { auth } from "@/lib/auth";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -22,11 +22,17 @@ export async function PATCH(request: NextRequest, { params }: Ctx) {
   }
   if (body.type === "credit" || body.type === "debit") patch.type = body.type;
 
-  if (Object.keys(patch).length === 0) {
+  const hasRecurringUpdate = body.isRecurring !== undefined;
+  if (!hasRecurringUpdate && Object.keys(patch).length === 0) {
     return NextResponse.json({ error: "Nothing to update" }, { status: 400 });
   }
 
-  await updateTransaction(id, patch, userId, isAdmin);
+  if (hasRecurringUpdate) {
+    await setTransactionRecurring(id, !!body.isRecurring, userId, isAdmin);
+  }
+  if (Object.keys(patch).length > 0) {
+    await updateTransaction(id, patch, userId, isAdmin);
+  }
   return NextResponse.json({ success: true });
 }
 

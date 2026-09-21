@@ -112,6 +112,7 @@ export async function ensureSchema() {
 
   // Add columns that may be missing on older deployments (must run before indexes)
   await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS notes TEXT`;
+  await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS is_recurring BOOLEAN NOT NULL DEFAULT false`;
   await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS balance_date TEXT`;

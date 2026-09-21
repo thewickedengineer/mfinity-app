@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { v4 as uuidv4 } from "uuid";
-import { addTransactions, upsertAccount, addUpload } from "@/lib/store";
+import { addTransactions, upsertAccount, addUpload, propagateRecurring } from "@/lib/store";
 import { auth } from "@/lib/auth";
 import type { AccountType, Transaction } from "@/lib/types";
 
@@ -37,6 +37,19 @@ export async function POST(request: NextRequest) {
     }));
 
     const { inserted, skipped } = await addTransactions(transactions, userId);
+
+    // Propagate recurring status: for any confirmed-recurring transaction,
+    // mark all existing matching transactions recurring too
+    const recurringDescriptions = new Set<string>();
+    for (const t of transactions) {
+      if (t.isRecurring) {
+        const key = `${t.description}|||${t.amount}`;
+        if (!recurringDescriptions.has(key)) {
+          recurringDescriptions.add(key);
+          await propagateRecurring(t.description, t.amount, userId);
+        }
+      }
+    }
 
     const credits = transactions.filter((t) => t.type === "credit").reduce((s, t) => s + t.amount, 0);
     const debits  = transactions.filter((t) => t.type === "debit").reduce((s, t) => s + t.amount, 0);

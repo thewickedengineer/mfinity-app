@@ -13,7 +13,8 @@ import { CategoryIcon } from "@/components/category-icon";
 import { formatCurrency } from "@/lib/utils";
 import { CATEGORY_CONFIG } from "@/lib/types";
 import type { DashboardData } from "@/lib/types";
-import { TrendingUp, TrendingDown, Target, PiggyBank } from "lucide-react";
+import { TrendingUp, TrendingDown, Target, PiggyBank, Repeat2 } from "lucide-react";
+import type { RecurringGroup } from "@/lib/store";
 
 function getCurrentMonth() {
   const d = new Date();
@@ -36,6 +37,7 @@ export default function InsightsPage() {
   const [chartYear, setChartYear] = useState(new Date().getFullYear());
   const [monthData, setMonthData] = useState<DashboardData | null>(null);
   const [yearData, setYearData] = useState<DashboardData | null>(null);
+  const [recurringGroups, setRecurringGroups] = useState<RecurringGroup[]>([]);
   const [monthLoading, setMonthLoading] = useState(true);
   const [yearLoading, setYearLoading] = useState(true);
 
@@ -68,6 +70,12 @@ export default function InsightsPage() {
 
   useEffect(() => { fetchMonthData(); }, [fetchMonthData]);
   useEffect(() => { fetchYearData(); }, [fetchYearData]);
+  useEffect(() => {
+    fetch("/api/recurring")
+      .then((r) => r.json())
+      .then((d: { groups?: RecurringGroup[] }) => setRecurringGroups(d.groups ?? []))
+      .catch(() => {});
+  }, []);
 
   const pieData = (monthData?.spendingByCategory || []).map((cat) => ({
     name: CATEGORY_CONFIG[cat.category].label,
@@ -212,6 +220,66 @@ export default function InsightsPage() {
               )}
             </div>
           </div>
+
+          {/* Recurring Transactions Tile */}
+          {recurringGroups.length > 0 && (
+            <div className="rounded-2xl p-6 mb-6" style={CARD_STYLE}>
+              <div className="flex items-center gap-3 mb-5">
+                <div className="w-9 h-9 rounded-xl flex items-center justify-center" style={{ background: "rgba(99,102,241,0.12)" }}>
+                  <Repeat2 className="w-5 h-5" style={{ color: "#6366f1" }} />
+                </div>
+                <div>
+                  <h2 className="text-base font-bold" style={{ color: "var(--foreground)" }}>Recurring Transactions</h2>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>Auto-detected subscription &amp; transfer patterns</p>
+                </div>
+              </div>
+
+              {(["monthly", "biweekly", "weekly"] as const).map((pattern) => {
+                const items = recurringGroups.filter((g) => g.pattern === pattern);
+                if (items.length === 0) return null;
+                const label = pattern === "monthly" ? "Monthly" : pattern === "biweekly" ? "Bi-weekly" : "Weekly";
+                const badgeColor = pattern === "monthly" ? "#6366f1" : pattern === "biweekly" ? "#0ea5e9" : "#10b981";
+                return (
+                  <div key={pattern} className="mb-5 last:mb-0">
+                    <div className="flex items-center gap-2 mb-3">
+                      <span
+                        className="text-xs font-bold px-2.5 py-0.5 rounded-full"
+                        style={{ background: badgeColor + "18", color: badgeColor }}
+                      >
+                        {label}
+                      </span>
+                      <span className="text-xs" style={{ color: "var(--muted)" }}>{items.length} pattern{items.length !== 1 ? "s" : ""}</span>
+                    </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                      {items.map((g) => (
+                        <div
+                          key={`${g.description}-${g.amount}`}
+                          className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
+                          style={{ background: "var(--muted-bg)", border: "1px solid var(--border)" }}
+                        >
+                          <CategoryIcon category={g.category as import("@/lib/types").TransactionCategory} size="sm" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-sm font-medium truncate" style={{ color: "var(--foreground)" }}>{g.description}</p>
+                            <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>
+                              next{" "}
+                              {new Date(g.nextExpected + "T00:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                              <span className="ml-1.5" style={{ color: "var(--muted)" }}>· {g.occurrences}×</span>
+                            </p>
+                          </div>
+                          <p
+                            className="text-sm font-bold font-mono flex-shrink-0"
+                            style={{ color: g.type === "credit" ? "#10b981" : "var(--foreground)" }}
+                          >
+                            {g.type === "credit" ? "+" : "−"}{formatCurrency(g.amount)}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Yearly Analysis Section */}
           <div className="rounded-2xl p-6 mb-6" style={CARD_STYLE}>

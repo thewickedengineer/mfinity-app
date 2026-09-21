@@ -38,7 +38,7 @@ export async function GET(request: NextRequest) {
 
   // All transactions for the selected year
   const yearTransactions = transactions.filter((t) => t.date.startsWith(`${year}`));
-
+ 
   // Stats transactions: filter by month if provided, otherwise use full year
   const statsTransactions = monthParam
     ? transactions.filter((t) => getMonthKey(t.date) === monthParam)

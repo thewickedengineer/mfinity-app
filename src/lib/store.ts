@@ -41,11 +41,11 @@ export async function addTransactions(
     // (same date, description, amount, type and account — natural dedup key)
     const rows = await sql<{ id: string }[]>`
       INSERT INTO transactions
-        (id, date, description, amount, type, category, account_type, account_name, upload_id, notes, user_id)
+        (id, date, description, amount, type, category, account_type, account_name, upload_id, notes, user_id, is_recurring)
       SELECT
         ${t.id}, ${t.date}::date, ${t.description}, ${t.amount}, ${t.type},
         ${t.category}, ${t.accountType}, ${t.accountName}, ${t.uploadId},
-        ${t.notes ?? null}, ${userId}
+        ${t.notes ?? null}, ${userId}, ${t.isRecurring ?? false}
       WHERE NOT EXISTS (
         SELECT 1 FROM transactions
         WHERE user_id     = ${userId}
@@ -129,7 +129,7 @@ export async function updateTransaction(
 type TxRow = {
   id: string; date: Date; description: string; amount: string;
   type: string; category: string; account_type: string; account_name: string;
-  upload_id: string; notes: string | null;
+  upload_id: string; notes: string | null; is_recurring: boolean;
 };
 
 function rowToTransaction(row: TxRow): Transaction {
@@ -144,6 +144,7 @@ function rowToTransaction(row: TxRow): Transaction {
     accountName: row.account_name,
     uploadId: row.upload_id,
     notes: row.notes ?? undefined,
+    isRecurring: row.is_recurring ?? false,
   };
 }
 
@@ -154,6 +155,187 @@ export async function deleteTransaction(id: string, userId: string, isAdmin: boo
     await sql`DELETE FROM transactions WHERE id = ${id}`;
   } else {
     await sql`DELETE FROM transactions WHERE id = ${id} AND user_id = ${userId}`;
+  }
+}
+
+// ── Recurring detection ─────────────────────────────────────────────────────
+
+/**
+ * For each candidate transaction, check existing DB history and the candidate
+ * batch itself to determine which ones belong to a recurring pattern.
+ * Criteria: >= 2 prior occurrences (same description + amount) where the two
+ * most-recent prior dates are within 90 days of each other, OR any prior
+ * occurrence is already marked recurring.
+ */
+export async function detectRecurringIds(
+  candidates: Array<{ id: string; description: string; amount: number; date: string }>,
+  userId: string
+): Promise<Set<string>> {
+  if (candidates.length === 0) return new Set();
+  await ready();
+  const sql = getSql();
+  const recurringIds = new Set<string>();
+
+  for (const c of candidates) {
+    const dbMatches = await sql<{ date: Date | string; is_recurring: boolean }[]>`
+      SELECT date, is_recurring FROM transactions
+      WHERE user_id = ${userId}
+        AND description = ${c.description}
+        AND amount = ${c.amount}
+      ORDER BY date DESC
+    `;
+
+    if (dbMatches.some((m) => m.is_recurring)) {
+      recurringIds.add(c.id);
+      continue;
+    }
+
+    // Siblings in the current batch (same description+amount, excluding self)
+    const batchSiblingDates = candidates
+      .filter((o) => o.id !== c.id && o.description === c.description && o.amount === c.amount)
+      .map((o) => new Date(o.date).getTime());
+
+    const allOtherDates = [
+      ...dbMatches.map((m) => new Date(m.date instanceof Date ? m.date.toISOString() : m.date).getTime()),
+      ...batchSiblingDates,
+    ].sort((a, b) => b - a); // descending (most recent first)
+
+    if (allOtherDates.length >= 2) {
+      const diffDays = (allOtherDates[0] - allOtherDates[1]) / (1000 * 60 * 60 * 24);
+      if (diffDays <= 90) recurringIds.add(c.id);
+    }
+  }
+
+  return recurringIds;
+}
+
+export interface RecurringGroup {
+  description: string;
+  amount: number;
+  type: "credit" | "debit";
+  category: string;
+  pattern: "weekly" | "biweekly" | "monthly";
+  lastDate: string;
+  nextExpected: string;
+  occurrences: number;
+}
+
+/**
+ * Returns a deduplicated summary of recurring transactions, grouped by
+ * (description, amount, type) with their detected cadence pattern.
+ */
+export async function getRecurringSummary(userId: string, isAdmin: boolean): Promise<RecurringGroup[]> {
+  await ready();
+  const sql = getSql();
+
+  const rows = isAdmin
+    ? await sql<TxRow[]>`SELECT * FROM transactions WHERE is_recurring = true ORDER BY date ASC`
+    : await sql<TxRow[]>`SELECT * FROM transactions WHERE is_recurring = true AND user_id = ${userId} ORDER BY date ASC`;
+
+  // Group by description + amount + type
+  const groups = new Map<string, TxRow[]>();
+  for (const row of rows) {
+    const key = `${row.description}|||${row.amount}|||${row.type}`;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key)!.push(row);
+  }
+
+  const result: RecurringGroup[] = [];
+
+  for (const groupRows of groups.values()) {
+    if (groupRows.length < 2) continue;
+
+    const dates = groupRows
+      .map((r) => {
+        const d = r.date instanceof Date ? r.date : new Date(r.date as unknown as string);
+        return d.getTime();
+      })
+      .sort((a, b) => a - b);
+
+    // Average gap in days between consecutive occurrences
+    let totalGap = 0;
+    for (let i = 1; i < dates.length; i++) totalGap += (dates[i] - dates[i - 1]) / 86400000;
+    const avgGap = totalGap / (dates.length - 1);
+
+    let pattern: "weekly" | "biweekly" | "monthly";
+    let nextGap: number;
+    if (avgGap <= 9) { pattern = "weekly"; nextGap = 7; }
+    else if (avgGap <= 18) { pattern = "biweekly"; nextGap = 14; }
+    else { pattern = "monthly"; nextGap = Math.round(avgGap); }
+
+    const last = groupRows[groupRows.length - 1];
+    const lastDate = (last.date instanceof Date ? last.date : new Date(last.date as unknown as string))
+      .toISOString().split("T")[0];
+    const nextExpected = new Date(dates[dates.length - 1] + nextGap * 86400000)
+      .toISOString().split("T")[0];
+
+    result.push({
+      description: last.description,
+      amount: parseFloat(last.amount),
+      type: last.type as "credit" | "debit",
+      category: last.category,
+      pattern,
+      lastDate,
+      nextExpected,
+      occurrences: groupRows.length,
+    });
+  }
+
+  const order = { monthly: 0, biweekly: 1, weekly: 2 };
+  return result.sort((a, b) =>
+    order[a.pattern] !== order[b.pattern]
+      ? order[a.pattern] - order[b.pattern]
+      : b.amount - a.amount
+  );
+}
+
+/**
+ * Mark all transactions matching description+amount for this user as recurring.
+ * Called after confirming an upload when a transaction is identified as recurring.
+ */
+export async function propagateRecurring(
+  description: string,
+  amount: number,
+  userId: string
+): Promise<void> {
+  await ready();
+  const sql = getSql();
+  await sql`
+    UPDATE transactions SET is_recurring = true
+    WHERE user_id = ${userId}
+      AND description = ${description}
+      AND amount = ${amount}
+  `;
+}
+
+/**
+ * Toggle the recurring flag on a single transaction.
+ * When marking as recurring, also propagates to all matching transactions.
+ * When unmarking, only affects the single transaction.
+ */
+export async function setTransactionRecurring(
+  id: string,
+  isRecurring: boolean,
+  userId: string,
+  isAdmin: boolean
+): Promise<void> {
+  await ready();
+  const sql = getSql();
+
+  if (isAdmin) {
+    await sql`UPDATE transactions SET is_recurring = ${isRecurring} WHERE id = ${id}`;
+  } else {
+    await sql`UPDATE transactions SET is_recurring = ${isRecurring} WHERE id = ${id} AND user_id = ${userId}`;
+  }
+
+  // Propagate to all matching transactions when marking as recurring
+  if (isRecurring) {
+    const rows = await sql<{ description: string; amount: string }[]>`
+      SELECT description, amount FROM transactions WHERE id = ${id}
+    `;
+    if (rows.length > 0) {
+      await propagateRecurring(rows[0].description, parseFloat(rows[0].amount), userId);
+    }
   }
 }
 
