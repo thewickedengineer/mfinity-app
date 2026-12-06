@@ -38,7 +38,7 @@ function getMistralClient(): Mistral {
 // Categorize a batch of up to 50 items in a single Mistral call.
 async function categorizeBatch(
   items: { description: string; type: "credit" | "debit" }[]
-): Promise<TransactionCategory[]> {
+): Promise<Scored[]> {
   const client = getMistralClient();
 
   const itemList = items
@@ -56,8 +56,10 @@ ${CATEGORY_DESCRIPTIONS}
 Transactions:
 ${itemList}
 
-Return a JSON object with a single key "categories" containing an array of exactly ${items.length} category strings, one per transaction in the same order.
-Example: {"categories": ["groceries", "salary", "transport"]}`;
+Return a JSON object with a single key "categories" containing an array of exactly ${items.length} objects, one per transaction in the same order.
+Each object is {"category": "<one of the categories above>", "confidence": <number between 0 and 1>}.
+Confidence is how certain you are: 0.9+ when the merchant is unmistakable, 0.5-0.7 when you are inferring from a partial or cryptic description, below 0.5 when you are guessing.
+Example: {"categories": [{"category": "groceries", "confidence": 0.96}, {"category": "other", "confidence": 0.35}]}`;
 
   const response = await client.chat.complete({
     model: "mistral-small-latest",
@@ -71,15 +73,44 @@ Example: {"categories": ["groceries", "salary", "transport"]}`;
   const cats = parsed.categories ?? [];
 
   const validSet = new Set<string>(VALID_CATEGORIES);
+
   return items.map((item, i) => {
-    const cat = String(cats[i] ?? "").trim();
-    return validSet.has(cat)
-      ? (cat as TransactionCategory)
-      : categorizeTransaction(item.description);
+    const entry = cats[i];
+
+    // The model may answer with either the object shape we asked for or a
+    // bare string; accept both rather than dropping the whole batch.
+    const category = typeof entry === "object" && entry !== null
+      ? String((entry as { category?: unknown }).category ?? "").trim()
+      : String(entry ?? "").trim();
+
+    const rawConfidence = typeof entry === "object" && entry !== null
+      ? (entry as { confidence?: unknown }).confidence
+      : undefined;
+
+    if (!validSet.has(category)) {
+      return { category: categorizeTransaction(item.description), confidence: KEYWORD_CONFIDENCE };
+    }
+
+    const confidence = typeof rawConfidence === "number" && Number.isFinite(rawConfidence)
+      ? Math.max(0, Math.min(1, rawConfidence))
+      : DEFAULT_MODEL_CONFIDENCE;
+
+    return { category: category as TransactionCategory, confidence };
   });
 }
 
 const BATCH_SIZE = 50;
+
+interface Scored {
+  category: TransactionCategory;
+  confidence: number;
+}
+
+/** Keyword matching is a rule, not a judgement — score it mid-range so the
+ *  import review queue surfaces it rather than trusting it silently. */
+const KEYWORD_CONFIDENCE = 0.5;
+/** Used when the model answered with a valid category but no usable score. */
+const DEFAULT_MODEL_CONFIDENCE = 0.8;
 
 /**
  * Categorize an array of transactions using Mistral AI.
@@ -92,25 +123,29 @@ export async function categorizeTransactionsWithMistral(
   if (transactions.length === 0) return transactions;
 
   if (!process.env.MISTRAL_API_KEY) {
-    // No key configured — keep keyword-based categories
-    return transactions;
+    // No key configured — keep keyword-based categories, scored as such
+    return transactions.map((t) => ({ ...t, confidence: KEYWORD_CONFIDENCE }));
   }
 
   try {
     const items = transactions.map((t) => ({ description: t.description, type: t.type }));
-    const categories: TransactionCategory[] = [];
+    const scored: Scored[] = [];
 
     // Process in batches to stay within token limits
     for (let i = 0; i < items.length; i += BATCH_SIZE) {
       const batch = items.slice(i, i + BATCH_SIZE);
-      const batchCategories = await categorizeBatch(batch);
-      categories.push(...batchCategories);
+      scored.push(...(await categorizeBatch(batch)));
     }
 
-    return transactions.map((t, i) => ({ ...t, category: categories[i] ?? t.category }));
+    return transactions.map((t, i) => {
+      const s = scored[i];
+      return s
+        ? { ...t, category: s.category, confidence: s.confidence }
+        : { ...t, confidence: KEYWORD_CONFIDENCE };
+    });
   } catch (err) {
     console.error("[categorizer] Mistral categorization failed, using keyword fallback:", err);
     // Keep whatever keyword-based category was already assigned
-    return transactions;
+    return transactions.map((t) => ({ ...t, confidence: KEYWORD_CONFIDENCE }));
   }
 }

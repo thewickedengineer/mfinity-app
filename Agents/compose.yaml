@@ -1,0 +1,45 @@
+# Run the statement reader in Docker, configured from the app's .env.local:
+#
+#   docker compose --env-file ../.env.local up --build -d
+#
+# Only the variables below are passed into the container — the app's database
+# URL and auth secret in the same file stay out of it.
+
+services:
+  statement-reader:
+    build:
+      context: .
+      target: runtime
+      args:
+        TESSERACT_LANGS: ${TESSERACT_LANGS:-eng}
+    image: finance-app/statement-reader:0.1.0
+    container_name: statement-reader
+    ports:
+      - "127.0.0.1:8010:8010"   # localhost only; the app reaches it as http://127.0.0.1:8010
+    environment:
+      STATEMENT_MODEL_PROVIDER: ${STATEMENT_MODEL_PROVIDER:-mistral}
+      MISTRAL_API_KEY: ${MISTRAL_API_KEY:-}
+      MISTRAL_MODEL: ${MISTRAL_MODEL:-mistral-small-latest}
+      AZURE_FOUNDRY_ENDPOINT: ${AZURE_FOUNDRY_ENDPOINT:-}
+      AZURE_FOUNDRY_API_KEY: ${AZURE_FOUNDRY_API_KEY:-}
+      AZURE_FOUNDRY_DEPLOYMENT: ${AZURE_FOUNDRY_DEPLOYMENT:-}
+      STATEMENT_AGENT_TOKEN: ${STATEMENT_AGENT_TOKEN:-}
+      STATEMENT_OCR_MODE: ${STATEMENT_OCR_MODE:-tesseract}
+      STATEMENT_OCR_DPI: ${STATEMENT_OCR_DPI:-300}
+      TESSERACT_LANG: ${TESSERACT_LANG:-eng}
+      STATEMENT_AGENT_MAX_CALLS: ${STATEMENT_AGENT_MAX_CALLS:-2}
+      STATEMENT_AGENT_DEADLINE_S: ${STATEMENT_AGENT_DEADLINE_S:-240}
+      STATEMENT_AGENT_PREFILTER: ${STATEMENT_AGENT_PREFILTER:-true}
+      STATEMENT_MODEL_RESPONSE_FORMAT: ${STATEMENT_MODEL_RESPONSE_FORMAT:-}
+      STATEMENT_MODEL_TIMEOUT_S: ${STATEMENT_MODEL_TIMEOUT_S:-240}
+      STATEMENT_MODEL_TEMPERATURE: ${STATEMENT_MODEL_TEMPERATURE:-}
+      STATEMENT_MODEL_REASONING_EFFORT: ${STATEMENT_MODEL_REASONING_EFFORT:-}
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-1}
+    read_only: true
+    tmpfs:
+      - /tmp                    # pytesseract writes its page images here
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    mem_limit: 1g               # a 600-dpi region OCR is the peak, well under this
+    restart: unless-stopped

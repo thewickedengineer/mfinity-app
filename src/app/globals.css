@@ -3,55 +3,65 @@
 /* ── Dark theme (default) ─────────────────────────────────────────────────── */
 :root,
 [data-theme="dark"] {
-  --background: #0d1629;
-  --sidebar-bg: #09111f;
-  --foreground: #e2e8f0;
-  --card: #112035;
-  --card-foreground: #e2e8f0;
-  --primary: #10b981;
-  --primary-light: #34d399;
-  --primary-dark: #059669;
-  --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  --accent: #10b981;
-  --accent-red: #ef4444;
-  --muted: #8ba3be;
-  --muted-bg: #0f1d33;
-  --border: #1e3255;
-  --ring: #10b981;
-  --shadow: rgba(0, 0, 0, 0.4);
+  --bg: #070c16;
+  --panel: #0c1425;
+  --panel2: #111c31;
+  --line: rgba(255, 255, 255, 0.07);
+  --line2: rgba(255, 255, 255, 0.14);
+  --ink: #e8eef5;
+  --ink2: #93a7c0;
+  --ink3: #5f7189;
+  --em: #10b981;
+  --em2: #34d399;
+  --emdim: rgba(16, 185, 129, 0.13);
+  --warn: #f59e0b;
+  --bad: #ef4444;
+  --on-em: #04140e;
+  --sheen: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 185, 129, 0) 60%);
+  /* Active nav text: the brighter accent reads well on the dark sidebar. */
+  --nav-active: var(--em2);
+
 }
 
 /* ── Light theme ──────────────────────────────────────────────────────────── */
 [data-theme="light"] {
-  --background: #f8fafc;
-  --sidebar-bg: #ffffff;
-  --foreground: #0f172a;
-  --card: #ffffff;
-  --card-foreground: #0f172a;
-  --primary: #10b981;
-  --primary-light: #34d399;
-  --primary-dark: #059669;
-  --primary-gradient: linear-gradient(135deg, #10b981 0%, #059669 100%);
-  --accent: #10b981;
-  --accent-red: #ef4444;
-  --muted: #64748b;
-  --muted-bg: #f1f5f9;
-  --border: #e2e8f0;
-  --ring: #10b981;
-  --shadow: rgba(0, 0, 0, 0.08);
+  --bg: #f1f3f1;
+  --panel: #ffffff;
+  --panel2: #f7f9f8;
+  --line: rgba(15, 23, 42, 0.09);
+  --line2: rgba(15, 23, 42, 0.16);
+  --ink: #0b1220;
+  --ink2: #54647b;
+  --ink3: #8598af;
+  --em: #059669;
+  --em2: #10b981;
+  --emdim: rgba(16, 185, 129, 0.1);
+  --warn: #b45309;
+  --bad: #dc2626;
+  --on-em: #04140e;
+  --sheen: linear-gradient(135deg, rgba(16, 185, 129, 0.14), rgba(16, 185, 129, 0) 60%);
+  /* On a near-white sidebar --em2 is too light to read; use the darker accent. */
+  --nav-active: var(--em);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-primary: var(--primary);
-  --color-primary-light: var(--primary-light);
-  --color-accent: var(--accent);
-  --color-accent-red: var(--accent-red);
-  --color-muted: var(--muted);
-  --color-muted-bg: var(--muted-bg);
-  --color-border: var(--border);
+  --color-bg: var(--bg);
+  --color-panel: var(--panel);
+  --color-panel2: var(--panel2);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-ink: var(--ink);
+  --color-ink2: var(--ink2);
+  --color-ink3: var(--ink3);
+  --color-em: var(--em);
+  --color-em2: var(--em2);
+  --color-emdim: var(--emdim);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-on-em: var(--on-em);
+  --color-nav-active: var(--nav-active);
+
+
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -61,66 +71,62 @@
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-geist-sans), system-ui, sans-serif;
   transition: background 0.2s ease, color 0.2s ease;
 }
 
-/* Scrollbar */
+/* Numbers are the product: every figure is mono + tabular. */
+.mf-num {
+  font-family: var(--font-geist-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Scrollbars — 7px, thumb --line2 ──────────────────────────────────────── */
 ::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
-  border-radius: 3px;
+  background: var(--line2);
+  border-radius: 4px;
 }
 
-/* Animations */
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+/* ── Animations — the design declares exactly two ─────────────────────────── */
+@keyframes mfpulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50%      { opacity: 1;    transform: scale(1.35); }
 }
 
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes mfrise {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+.mf-pulse {
+  animation: mfpulse 2.4s ease-in-out infinite;
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
+.mf-rise {
+  animation: mfrise 0.28s ease-out forwards;
 }
 
-.animate-slide-up {
-  animation: slideUp 0.4s ease-out forwards;
+/* Focus ring */
+:focus-visible {
+  outline: 2px solid var(--em);
+  outline-offset: 2px;
 }
 
-[data-theme="dark"] .skeleton {
-  background: linear-gradient(90deg, #112035 25%, #1a2e48 50%, #112035 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
+/* Hide the number-input spinners on inline cap editors */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
 }
-
-[data-theme="light"] .skeleton {
-  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
-}
-
-.skeleton {
-  background: linear-gradient(90deg, #112035 25%, #1a2e48 50%, #112035 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-  border-radius: 8px;
+input[type="number"] {
+  -moz-appearance: textfield;
 }

@@ -1,5 +1,9 @@
 import { getSql, ensureSchema } from "./db";
-import type { Transaction, Account, InvestmentHolding, Upload, TransactionCategory } from "./types";
+import type {
+  Transaction, Account, InvestmentHolding, Upload, TransactionCategory,
+  BalanceSnapshot, CategoryGoal, StatementDocument, DocumentResult, DocumentNotification,
+  DocumentStatus, AccountType,
+} from "./types";
 
 // Ensure tables exist before any query (no-op after first call in prod)
 let schemaReady: Promise<void> | null = null;
@@ -20,48 +24,42 @@ export async function getTransactions(userId: string, isAdmin: boolean): Promise
   return rows.map(rowToTransaction);
 }
 
-export interface AddTransactionsResult {
-  inserted: number;
-  skipped: number;
-}
-
-export async function addTransactions(
-  transactions: Transaction[],
+/**
+ * Which of a statement's rows an earlier statement already added.
+ *
+ * Counted, not just matched: a statement never duplicates itself, so two
+ * identical coffees are two purchases. One matching row in the database
+ * accounts for one of them. Rows are considered in the order given.
+ */
+export async function findAlreadyAdded(
+  rows: Pick<Transaction, "id" | "date" | "description" | "amount" | "type">[],
+  accountName: string,
   userId: string
-): Promise<AddTransactionsResult> {
-  if (transactions.length === 0) return { inserted: 0, skipped: 0 };
+): Promise<Set<string>> {
+  const dates = rows.map((r) => r.date).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+  if (dates.length === 0) return new Set();
   await ready();
   const sql = getSql();
+  const existing = await sql<{ date: string; description: string; amount: string; type: string; n: number }[]>`
+    SELECT date::text AS date, description, amount, type, COUNT(*)::int AS n FROM transactions
+    WHERE user_id = ${userId} AND account_name = ${accountName}
+      AND date BETWEEN ${dates[0]}::date AND ${dates[dates.length - 1]}::date
+    GROUP BY 1, 2, 3, 4
+  `;
+  const key = (date: string, description: string, amount: number, type: string) =>
+    JSON.stringify([date, description, amount.toFixed(2), type]);
+  const left = new Map(existing.map((e) => [key(e.date, e.description, parseFloat(e.amount), e.type), e.n]));
 
-  let inserted = 0;
-  let skipped = 0;
-
-  for (const t of transactions) {
-    // Skip if an identical transaction already exists for this user
-    // (same date, description, amount, type and account — natural dedup key)
-    const rows = await sql<{ id: string }[]>`
-      INSERT INTO transactions
-        (id, date, description, amount, type, category, account_type, account_name, upload_id, notes, user_id, is_recurring)
-      SELECT
-        ${t.id}, ${t.date}::date, ${t.description}, ${t.amount}, ${t.type},
-        ${t.category}, ${t.accountType}, ${t.accountName}, ${t.uploadId},
-        ${t.notes ?? null}, ${userId}, ${t.isRecurring ?? false}
-      WHERE NOT EXISTS (
-        SELECT 1 FROM transactions
-        WHERE user_id     = ${userId}
-          AND date        = ${t.date}::date
-          AND description = ${t.description}
-          AND amount      = ${t.amount}
-          AND type        = ${t.type}
-          AND account_name = ${t.accountName}
-      )
-      RETURNING id
-    `;
-    if (rows.length > 0) inserted++;
-    else skipped++;
+  const already = new Set<string>();
+  for (const r of rows) {
+    const k = key(r.date, r.description, r.amount, r.type);
+    const n = left.get(k) ?? 0;
+    if (n > 0) {
+      already.add(r.id);
+      left.set(k, n - 1);
+    }
   }
-
-  return { inserted, skipped };
+  return already;
 }
 
 export async function updateTransaction(
@@ -130,6 +128,7 @@ type TxRow = {
   id: string; date: Date; description: string; amount: string;
   type: string; category: string; account_type: string; account_name: string;
   upload_id: string; notes: string | null; is_recurring: boolean;
+  confidence: string | null; needs_review: boolean | null;
 };
 
 function rowToTransaction(row: TxRow): Transaction {
@@ -145,6 +144,8 @@ function rowToTransaction(row: TxRow): Transaction {
     uploadId: row.upload_id,
     notes: row.notes ?? undefined,
     isRecurring: row.is_recurring ?? false,
+    confidence: row.confidence !== null && row.confidence !== undefined ? parseFloat(row.confidence) : undefined,
+    needsReview: row.needs_review ?? false,
   };
 }
 
@@ -433,7 +434,39 @@ export async function recalculateAllAccountBalances(userId: string, isAdmin: boo
 type AccountRow = {
   id: string; name: string; type: string; balance: string;
   currency: string; balance_date: string | null;
+  institution: string | null; mask: string | null;
+  credit_limit: string | null; statement_close_date: Date | string | null;
+  payment_due: string | null; payment_due_date: Date | string | null; minimum_payment: string | null;
+  interest_rate: string | null;
 };
+
+function isoDate(v: Date | string | null): string | undefined {
+  if (!v) return undefined;
+  return (v instanceof Date ? v.toISOString() : String(v)).slice(0, 10);
+}
+
+function rowToAccount(r: AccountRow): Account {
+  const type = r.type as Account["type"];
+  const rawBalance = parseFloat(r.balance);
+  // Credit card balances are liabilities — always display as non-positive
+  const balance = type === "credit_card" ? -Math.abs(rawBalance) : rawBalance;
+  return {
+    id: r.id,
+    name: r.name,
+    type,
+    balance,
+    currency: r.currency,
+    balanceDate: r.balance_date ?? undefined,
+    institution: r.institution ?? undefined,
+    mask: r.mask ?? undefined,
+    creditLimit: r.credit_limit !== null ? parseFloat(r.credit_limit) : undefined,
+    statementCloseDate: isoDate(r.statement_close_date),
+    paymentDue: r.payment_due !== null ? parseFloat(r.payment_due) : undefined,
+    paymentDueDate: isoDate(r.payment_due_date),
+    minimumPayment: r.minimum_payment !== null ? parseFloat(r.minimum_payment) : undefined,
+    interestRate: r.interest_rate !== null ? parseFloat(r.interest_rate) : undefined,
+  };
+}
 
 export async function getAccountById(
   accountId: string,
@@ -446,11 +479,7 @@ export async function getAccountById(
     ? await sql<AccountRow[]>`SELECT * FROM accounts WHERE id = ${accountId} LIMIT 1`
     : await sql<AccountRow[]>`SELECT * FROM accounts WHERE id = ${accountId} AND user_id = ${userId} LIMIT 1`;
   if (rows.length === 0) return null;
-  const r = rows[0];
-  const type = r.type as Account["type"];
-  const rawBalance = parseFloat(r.balance);
-  const balance = type === "credit_card" ? -Math.abs(rawBalance) : rawBalance;
-  return { id: r.id, name: r.name, type, balance, currency: r.currency, balanceDate: r.balance_date ?? undefined };
+  return rowToAccount(rows[0]);
 }
 
 // Kept for backwards compatibility — resolves name to id then delegates
@@ -470,45 +499,65 @@ export async function getAccounts(userId: string, isAdmin: boolean): Promise<Acc
     ? await sql<AccountRow[]>`SELECT * FROM accounts ORDER BY name`
     : await sql<AccountRow[]>`SELECT * FROM accounts WHERE user_id = ${userId} ORDER BY name`;
 
-  return rows.map((r) => {
-    const type = r.type as Account["type"];
-    const rawBalance = parseFloat(r.balance);
-    // Credit card balances are liabilities — always display as non-positive
-    const balance = type === "credit_card" ? -Math.abs(rawBalance) : rawBalance;
-    return { id: r.id, name: r.name, type, balance, currency: r.currency, balanceDate: r.balance_date ?? undefined };
-  });
+  return rows.map(rowToAccount);
 }
 
-export async function upsertAccount(account: Account, userId: string): Promise<void> {
+/**
+ * Writes an account's balance and statement metadata.
+ *
+ * Returns false when the row was left alone because it already holds a newer
+ * statement — the caller may still want to apply the metadata, which is not
+ * balance-sensitive, via `updateAccountMeta`.
+ */
+export async function upsertAccount(account: Account, userId: string): Promise<boolean> {
   await ready();
   const sql = getSql();
-  const bd = account.balanceDate ?? null;
-  await sql`
-    INSERT INTO accounts (id, name, type, balance, currency, user_id, balance_date)
-    VALUES (${account.id}, ${account.name}, ${account.type}, ${account.balance}, ${account.currency}, ${userId}, ${bd})
+
+  const result = await sql`
+    INSERT INTO accounts (
+      id, name, type, balance, currency, user_id, balance_date,
+      institution, mask, credit_limit, statement_close_date,
+      payment_due, payment_due_date, minimum_payment, interest_rate
+    )
+    VALUES (
+      ${account.id}, ${account.name}, ${account.type}, ${account.balance},
+      ${account.currency}, ${userId}, ${account.balanceDate ?? null},
+      ${account.institution ?? null}, ${account.mask ?? null},
+      ${account.creditLimit ?? null}, ${account.statementCloseDate ?? null},
+      ${account.paymentDue ?? null}, ${account.paymentDueDate ?? null},
+      ${account.minimumPayment ?? null}, ${account.interestRate ?? null}
+    )
     ON CONFLICT (id) DO UPDATE
       SET name     = EXCLUDED.name,
           type     = EXCLUDED.type,
           currency = EXCLUDED.currency,
-          -- For chequing/savings: only overwrite balance+date when the incoming statement is newer.
-          -- Credit card and investment always take the latest value.
-          balance = CASE
-            WHEN EXCLUDED.type IN ('chequing', 'savings', 'credit_card')
-              AND accounts.balance_date IS NOT NULL
-              AND EXCLUDED.balance_date IS NOT NULL
-              AND EXCLUDED.balance_date < accounts.balance_date
-            THEN accounts.balance
-            ELSE EXCLUDED.balance
-          END,
-          balance_date = CASE
-            WHEN EXCLUDED.type IN ('chequing', 'savings', 'credit_card')
-              AND accounts.balance_date IS NOT NULL
-              AND EXCLUDED.balance_date IS NOT NULL
-              AND EXCLUDED.balance_date < accounts.balance_date
-            THEN accounts.balance_date
-            ELSE EXCLUDED.balance_date
-          END
+          balance      = EXCLUDED.balance,
+          balance_date = EXCLUDED.balance_date,
+          -- Belongs to the balance: a newer import without one (a CSV) must
+          -- not leave an older statement's amount standing beside it.
+          payment_due  = EXCLUDED.payment_due,
+          -- Statement parsing fills these where it can; the account card fills
+          -- the rest by hand. COALESCE keeps a hand-entered value when the
+          -- statement is silent, so a CSV import (which carries none of this)
+          -- never blanks the card.
+          institution          = COALESCE(EXCLUDED.institution,          accounts.institution),
+          mask                 = COALESCE(EXCLUDED.mask,                 accounts.mask),
+          credit_limit         = COALESCE(EXCLUDED.credit_limit,         accounts.credit_limit),
+          statement_close_date = COALESCE(EXCLUDED.statement_close_date, accounts.statement_close_date),
+          payment_due_date     = COALESCE(EXCLUDED.payment_due_date,     accounts.payment_due_date),
+          minimum_payment      = COALESCE(EXCLUDED.minimum_payment,      accounts.minimum_payment),
+          interest_rate        = COALESCE(EXCLUDED.interest_rate,        accounts.interest_rate)
+      -- Re-importing an older statement must not roll the account back, so for
+      -- the balance-bearing types an out-of-date row is dropped outright rather
+      -- than applied column by column. Investment accounts carry no statement
+      -- date and always take the latest value.
+      WHERE accounts.balance_date IS NULL
+         OR EXCLUDED.balance_date IS NULL
+         OR EXCLUDED.balance_date >= accounts.balance_date
+         OR EXCLUDED.type NOT IN ('chequing', 'savings', 'credit_card')
   `;
+
+  return result.count > 0;
 }
 
 // ── Holdings ────────────────────────────────────────────────────────────────
@@ -573,17 +622,444 @@ export async function getUploads(userId: string, isAdmin: boolean): Promise<Uplo
   }));
 }
 
-export async function addUpload(upload: Upload, userId: string): Promise<void> {
-  await ready();
-  const sql = getSql();
-  await sql`
-    INSERT INTO uploads (id, filename, upload_date, account_type, account_name, transaction_count, period_start, period_end, user_id)
-    VALUES (${upload.id}, ${upload.filename}, ${upload.uploadDate}, ${upload.accountType}, ${upload.accountName}, ${upload.transactionCount}, ${upload.periodStart}, ${upload.periodEnd}, ${userId})
-    ON CONFLICT (id) DO NOTHING
-  `;
-}
-
 type UploadRow = {
   id: string; filename: string; upload_date: Date; account_type: string;
   account_name: string; transaction_count: number; period_start: string; period_end: string;
 };
+
+// ── Account metadata ────────────────────────────────────────────────────────
+
+export interface AccountMetaPatch {
+  institution?: string | null;
+  mask?: string | null;
+  creditLimit?: number | null;
+  statementCloseDate?: string | null;
+  paymentDueDate?: string | null;
+  minimumPayment?: number | null;
+  interestRate?: number | null;
+}
+
+/**
+ * Updates the card/bank details the Accounts screens display. Statement parsing
+ * fills these where it can; this is the manual path for everything else
+ * (CSV imports carry none of it).
+ */
+export async function updateAccountMeta(
+  accountId: string,
+  patch: AccountMetaPatch,
+  userId: string,
+  isAdmin: boolean
+): Promise<Account | null> {
+  await ready();
+  const sql = getSql();
+
+  const columns: Record<string, string> = {
+    institution: "institution",
+    mask: "mask",
+    creditLimit: "credit_limit",
+    statementCloseDate: "statement_close_date",
+    paymentDueDate: "payment_due_date",
+    minimumPayment: "minimum_payment",
+    interestRate: "interest_rate",
+  };
+
+  for (const [key, column] of Object.entries(columns)) {
+    const value = patch[key as keyof AccountMetaPatch];
+    if (value === undefined) continue;
+    if (isAdmin) {
+      await sql`UPDATE accounts SET ${sql(column)} = ${value} WHERE id = ${accountId}`;
+    } else {
+      await sql`UPDATE accounts SET ${sql(column)} = ${value} WHERE id = ${accountId} AND user_id = ${userId}`;
+    }
+  }
+
+  return getAccountById(accountId, userId, isAdmin);
+}
+
+// ── Balance snapshots ───────────────────────────────────────────────────────
+
+/** Records an account's balance for a day. Re-importing the same statement
+ *  overwrites the day's point rather than adding a duplicate. */
+export async function recordBalanceSnapshot(
+  accountId: string,
+  asOf: string,
+  balance: number,
+  userId: string
+): Promise<void> {
+  await ready();
+  const sql = getSql();
+  await sql`
+    INSERT INTO balance_snapshots (id, user_id, account_id, as_of, balance)
+    VALUES (${`${userId}:${accountId}:${asOf}`}, ${userId}, ${accountId}, ${asOf}, ${balance})
+    ON CONFLICT (user_id, account_id, as_of) DO UPDATE SET balance = EXCLUDED.balance
+  `;
+}
+
+export async function getBalanceSnapshots(userId: string, isAdmin: boolean): Promise<BalanceSnapshot[]> {
+  await ready();
+  const sql = getSql();
+  type Row = { account_id: string; as_of: Date | string; balance: string };
+  const rows = isAdmin
+    ? await sql<Row[]>`SELECT account_id, as_of, balance FROM balance_snapshots ORDER BY as_of ASC`
+    : await sql<Row[]>`SELECT account_id, as_of, balance FROM balance_snapshots WHERE user_id = ${userId} ORDER BY as_of ASC`;
+
+  return rows.map((r) => ({
+    accountId: r.account_id,
+    asOf: (r.as_of instanceof Date ? r.as_of.toISOString() : String(r.as_of)).slice(0, 10),
+    balance: parseFloat(r.balance),
+  }));
+}
+
+// ── Category goals ──────────────────────────────────────────────────────────
+
+export async function getCategoryGoals(userId: string, isAdmin: boolean): Promise<CategoryGoal[]> {
+  await ready();
+  const sql = getSql();
+  type Row = { id: string; category: string; monthly_cap: string; note: string | null };
+  const rows = isAdmin
+    ? await sql<Row[]>`SELECT id, category, monthly_cap, note FROM category_goals ORDER BY monthly_cap DESC`
+    : await sql<Row[]>`SELECT id, category, monthly_cap, note FROM category_goals WHERE user_id = ${userId} ORDER BY monthly_cap DESC`;
+
+  return rows.map((r) => ({
+    id: r.id,
+    category: r.category as TransactionCategory,
+    monthlyCap: parseFloat(r.monthly_cap),
+    note: r.note ?? undefined,
+  }));
+}
+
+export async function upsertCategoryGoal(
+  goal: { category: TransactionCategory; monthlyCap: number; note?: string },
+  userId: string
+): Promise<void> {
+  await ready();
+  const sql = getSql();
+  await sql`
+    INSERT INTO category_goals (id, user_id, category, monthly_cap, note)
+    VALUES (${`${userId}:${goal.category}`}, ${userId}, ${goal.category}, ${goal.monthlyCap}, ${goal.note ?? null})
+    ON CONFLICT (user_id, category) DO UPDATE
+      SET monthly_cap = EXCLUDED.monthly_cap,
+          note        = EXCLUDED.note
+  `;
+}
+
+export async function deleteCategoryGoal(
+  category: TransactionCategory,
+  userId: string,
+  isAdmin: boolean
+): Promise<void> {
+  await ready();
+  const sql = getSql();
+  if (isAdmin) {
+    await sql`DELETE FROM category_goals WHERE category = ${category}`;
+  } else {
+    await sql`DELETE FROM category_goals WHERE category = ${category} AND user_id = ${userId}`;
+  }
+}
+
+// ── Statement queue ─────────────────────────────────────────────────────────
+//
+// Scoped to the owner even for admins: these are other people's bank
+// statements, and a queue is only meaningful to whoever uploaded it.
+//
+// Each status change writes its notification in the same statement, so the
+// two can't disagree.
+
+type DocumentRow = {
+  id: string; filename: string; file_size: number; account_name: string; account_type: string;
+  status: string; error: string | null; row_count: number | null; inserted_count: number | null;
+  skipped_count: number | null; created_at: Date; status_at: Date;
+};
+
+function rowToDocument(r: DocumentRow): StatementDocument {
+  return {
+    id: r.id,
+    filename: r.filename,
+    fileSize: r.file_size,
+    accountName: r.account_name,
+    accountType: r.account_type as AccountType,
+    status: r.status as DocumentStatus,
+    error: r.error ?? undefined,
+    rowCount: r.row_count ?? undefined,
+    insertedCount: r.inserted_count ?? undefined,
+    skippedCount: r.skipped_count ?? undefined,
+    createdAt: r.created_at.toISOString(),
+    statusAt: r.status_at.toISOString(),
+  };
+}
+
+export async function addDocument(
+  doc: { id: string; filename: string; content: Buffer; accountName: string; accountType: AccountType },
+  userId: string
+): Promise<StatementDocument> {
+  await ready();
+  const sql = getSql();
+  const rows = await sql<DocumentRow[]>`
+    WITH doc AS (
+      INSERT INTO statement_documents (id, user_id, filename, file_size, content, account_name, account_type)
+      VALUES (${doc.id}, ${userId}, ${doc.filename}, ${doc.content.length}, ${doc.content}, ${doc.accountName}, ${doc.accountType})
+      RETURNING *
+    ), note AS (
+      INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+      SELECT gen_random_uuid()::text, user_id, id, filename, status FROM doc
+    )
+    SELECT id, filename, file_size, account_name, account_type, status, error, row_count,
+           inserted_count, skipped_count, created_at, status_at FROM doc
+  `;
+  return rowToDocument(rows[0]);
+}
+
+export async function getDocuments(userId: string): Promise<StatementDocument[]> {
+  await ready();
+  const sql = getSql();
+  const rows = await sql<DocumentRow[]>`
+    SELECT id, filename, file_size, account_name, account_type, status, error, row_count,
+           inserted_count, skipped_count, created_at, status_at
+    FROM statement_documents WHERE user_id = ${userId} ORDER BY seq DESC LIMIT 200
+  `;
+  return rows.map(rowToDocument);
+}
+
+export async function getDocument(
+  id: string,
+  userId: string
+): Promise<{ document: StatementDocument; result: DocumentResult | null } | null> {
+  await ready();
+  const sql = getSql();
+  const rows = await sql<(DocumentRow & { result: DocumentResult | null })[]>`
+    SELECT id, filename, file_size, account_name, account_type, status, error, row_count,
+           inserted_count, skipped_count, created_at, status_at, result
+    FROM statement_documents WHERE id = ${id} AND user_id = ${userId}
+  `;
+  return rows.length ? { document: rowToDocument(rows[0]), result: rows[0].result } : null;
+}
+
+export interface ClaimedDocument {
+  id: string;
+  filename: string;
+  content: Buffer;
+  accountName: string;
+  accountType: AccountType;
+  /** Proves this worker still owns the document when it reports back. */
+  claimToken: string;
+}
+
+/** Takes the oldest pending document. Null when there is none, or one is
+ *  already being read. */
+export async function claimNextDocument(userId: string, claimToken: string): Promise<ClaimedDocument | null> {
+  await ready();
+  const sql = getSql();
+  try {
+    const rows = await sql<{ id: string; filename: string; content: Buffer; account_name: string; account_type: string }[]>`
+      WITH next AS (
+        SELECT id FROM statement_documents
+        WHERE user_id = ${userId} AND status = 'pending'
+        ORDER BY seq LIMIT 1 FOR UPDATE SKIP LOCKED
+      ), claimed AS (
+        UPDATE statement_documents d
+        SET status = 'processing', status_at = NOW(), heartbeat_at = NOW(),
+            attempts = attempts + 1, claim_token = ${claimToken}, error = NULL
+        FROM next WHERE d.id = next.id
+        RETURNING d.*
+      ), note AS (
+        INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+        SELECT gen_random_uuid()::text, user_id, id, filename, status FROM claimed
+      )
+      SELECT id, filename, content, account_name, account_type FROM claimed
+    `;
+    if (rows.length === 0) return null;
+    const r = rows[0];
+    return {
+      id: r.id, filename: r.filename, content: r.content, accountName: r.account_name,
+      accountType: r.account_type as AccountType, claimToken,
+    };
+  } catch (err) {
+    // idx_documents_one_processing: another worker is already on one.
+    if ((err as { code?: string }).code === "23505") return null;
+    throw err;
+  }
+}
+
+export async function heartbeatDocument(id: string, claimToken: string): Promise<void> {
+  const sql = getSql();
+  await sql`
+    UPDATE statement_documents SET heartbeat_at = NOW()
+    WHERE id = ${id} AND claim_token = ${claimToken} AND status = 'processing'
+  `;
+}
+
+/** False when the document was removed, or handed to another worker, meanwhile. */
+export async function completeDocument(
+  id: string,
+  claimToken: string,
+  result: DocumentResult
+): Promise<boolean> {
+  const sql = getSql();
+  const rowCount = result.transactions.length || result.holdings.length;
+  const rows = await sql`
+    WITH done AS (
+      UPDATE statement_documents
+      SET status = 'processed', status_at = NOW(), claim_token = NULL,
+          result = ${sql.json(result as never)}, row_count = ${rowCount}
+      WHERE id = ${id} AND claim_token = ${claimToken} AND status = 'processing'
+      RETURNING id, user_id, filename, status
+    ), note AS (
+      INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+      SELECT gen_random_uuid()::text, user_id, id, filename, status FROM done
+    )
+    SELECT id FROM done
+  `;
+  return rows.length > 0;
+}
+
+export async function failDocument(id: string, claimToken: string, error: string): Promise<void> {
+  const sql = getSql();
+  await sql`
+    WITH done AS (
+      UPDATE statement_documents
+      SET status = 'failed', status_at = NOW(), claim_token = NULL, error = ${error.slice(0, 500)}
+      WHERE id = ${id} AND claim_token = ${claimToken} AND status = 'processing'
+      RETURNING id, user_id, filename, status
+    )
+    INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+    SELECT gen_random_uuid()::text, user_id, id, filename, status FROM done
+  `;
+}
+
+/**
+ * Puts back documents whose worker died mid-read (a server restart, a killed
+ * function). After three tries one is failed instead, so a file that crashes
+ * the reader can't hold up the queue forever.
+ */
+export async function requeueStaleDocuments(userId: string): Promise<void> {
+  await ready();
+  const sql = getSql();
+  await sql`
+    WITH stale AS (
+      UPDATE statement_documents
+      SET status = CASE WHEN attempts >= 3 THEN 'failed' ELSE 'pending' END,
+          status_at = NOW(), claim_token = NULL,
+          error = CASE WHEN attempts >= 3 THEN 'Reading was interrupted three times.' ELSE NULL END
+      WHERE user_id = ${userId} AND status = 'processing'
+        AND heartbeat_at < NOW() - INTERVAL '2 minutes'
+      RETURNING id, user_id, filename, status
+    )
+    INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+    SELECT gen_random_uuid()::text, user_id, id, filename, status FROM stale
+  `;
+}
+
+export async function retryDocument(id: string, userId: string): Promise<boolean> {
+  await ready();
+  const sql = getSql();
+  const rows = await sql`
+    WITH again AS (
+      UPDATE statement_documents
+      SET status = 'pending', status_at = NOW(), error = NULL, attempts = 0
+      WHERE id = ${id} AND user_id = ${userId} AND status = 'failed'
+      RETURNING id, user_id, filename, status
+    ), note AS (
+      INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+      SELECT gen_random_uuid()::text, user_id, id, filename, status FROM again
+    )
+    SELECT id FROM again
+  `;
+  return rows.length > 0;
+}
+
+/** Someone (another tab, a double click) reviewed it first. */
+export class AlreadyReviewed extends Error {}
+
+/**
+ * Saves a reviewed document's rows and moves it to reviewed, all or nothing.
+ *
+ * Every row given is saved: the user has reviewed it, and what earlier
+ * statements already added was left out before this. The row lock and status
+ * check are what stop a repeated save from adding them twice.
+ */
+export async function commitReview(
+  documentId: string,
+  userId: string,
+  review: { transactions: Transaction[]; upload?: Upload; result: DocumentResult; inserted: number; skipped: number }
+): Promise<void> {
+  await ready();
+  const { transactions, upload, result, inserted, skipped } = review;
+  // Only `tx` may be used inside: the pool holds one connection.
+  await getSql().begin(async (tx) => {
+    const [doc] = await tx<{ status: string }[]>`
+      SELECT status FROM statement_documents WHERE id = ${documentId} AND user_id = ${userId} FOR UPDATE
+    `;
+    if (doc?.status !== "processed") throw new AlreadyReviewed("This statement has already been reviewed");
+
+    // Chunked to stay under Postgres's 65,535 parameters per statement.
+    for (let i = 0; i < transactions.length; i += 500) {
+      const rows = transactions.slice(i, i + 500).map((t) => ({
+        id: t.id, date: t.date, description: t.description, amount: t.amount, type: t.type,
+        category: t.category, account_type: t.accountType, account_name: t.accountName,
+        upload_id: t.uploadId, notes: t.notes ?? null, user_id: userId,
+        is_recurring: t.isRecurring ?? false, confidence: t.confidence ?? null,
+        needs_review: t.needsReview ?? false,
+      }));
+      await tx`INSERT INTO transactions ${tx(rows)}`;
+    }
+    if (upload) {
+      await tx`
+        INSERT INTO uploads (id, filename, upload_date, account_type, account_name, transaction_count, period_start, period_end, user_id)
+        VALUES (${upload.id}, ${upload.filename}, ${upload.uploadDate}, ${upload.accountType}, ${upload.accountName},
+                ${upload.transactionCount}, ${upload.periodStart}, ${upload.periodEnd}, ${userId})
+      `;
+    }
+    await tx`
+      WITH done AS (
+        UPDATE statement_documents
+        SET status = 'reviewed', status_at = NOW(), result = ${tx.json(result as never)},
+            inserted_count = ${inserted}, skipped_count = ${skipped}
+        WHERE id = ${documentId}
+        RETURNING id, user_id, filename, status
+      )
+      INSERT INTO document_notifications (id, user_id, document_id, filename, status)
+      SELECT gen_random_uuid()::text, user_id, id, filename, status FROM done
+    `;
+  });
+}
+
+/** Removes the document, its file and its notifications. Anything a review
+ *  already saved stays. */
+export async function deleteDocument(id: string, userId: string): Promise<boolean> {
+  await ready();
+  const sql = getSql();
+  const rows = await sql`DELETE FROM statement_documents WHERE id = ${id} AND user_id = ${userId} RETURNING id`;
+  return rows.length > 0;
+}
+
+export async function getNotifications(
+  userId: string
+): Promise<{ notifications: DocumentNotification[]; unread: number }> {
+  await ready();
+  const sql = getSql();
+  type Row = { id: string; document_id: string; filename: string; status: string; created_at: Date; read_at: Date | null };
+  const rows = await sql<Row[]>`
+    SELECT id, document_id, filename, status, created_at, read_at
+    FROM document_notifications WHERE user_id = ${userId} ORDER BY seq DESC LIMIT 40
+  `;
+  const [{ count }] = await sql<{ count: number }[]>`
+    SELECT COUNT(*)::int AS count FROM document_notifications WHERE user_id = ${userId} AND read_at IS NULL
+  `;
+  return {
+    notifications: rows.map((r) => ({
+      id: r.id,
+      documentId: r.document_id,
+      filename: r.filename,
+      status: r.status as DocumentStatus,
+      createdAt: r.created_at.toISOString(),
+      read: r.read_at !== null,
+    })),
+    unread: count,
+  };
+}
+
+export async function markNotificationsRead(userId: string): Promise<void> {
+  await ready();
+  const sql = getSql();
+  await sql`UPDATE document_notifications SET read_at = NOW() WHERE user_id = ${userId} AND read_at IS NULL`;
+}

@@ -1,0 +1,11 @@
+# Statement reader agent — runtime. Python 3.11+.
+pytesseract>=0.3.13      # Tesseract OCR bindings (needs the `tesseract` binary)
+# <2: PyMuPDF 2.x bundles ~250 MB of layout-AI dependencies (onnxruntime,
+# numpy, networkx) this agent never calls. 1.26 has every API it uses.
+pymupdf>=1.26,<2         # PDF rasterising + embedded text layer, no poppler
+pillow>=11.0
+httpx>=0.28              # Mistral / Azure Foundry over REST — no vendor SDK
+python-dotenv>=1.0       # reads the app's .env.local when run outside Docker
+fastapi>=0.115
+uvicorn>=0.32
+python-multipart>=0.0.18 # multipart uploads for FastAPI

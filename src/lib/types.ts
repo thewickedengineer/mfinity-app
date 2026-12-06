@@ -33,6 +33,10 @@ export interface Transaction {
   uploadId: string;
   notes?: string;
   isRecurring?: boolean;
+  /** 0–1 categorisation confidence from the import pipeline. */
+  confidence?: number;
+  /** Saved below the confidence threshold without an explicit confirmation. */
+  needsReview?: boolean;
 }
 
 export interface Account {
@@ -43,6 +47,34 @@ export interface Account {
   currency: string;
   /** ISO date (YYYY-MM-DD) of the statement the balance was taken from */
   balanceDate?: string;
+  /** Bank or brokerage this account belongs to. */
+  institution?: string;
+  /** Last four digits, displayed as "•••• 4471". */
+  mask?: string;
+  /** Credit cards only — drives the utilisation bar and the 30% marker. */
+  creditLimit?: number;
+  statementCloseDate?: string;
+  /** What the latest statement asks for by the due date. */
+  paymentDue?: number;
+  paymentDueDate?: string;
+  minimumPayment?: number;
+  /** Annual interest rate as a percentage, e.g. 20.99. */
+  interestRate?: number;
+}
+
+/** A point on the net-worth history behind the Overview sparkline. */
+export interface BalanceSnapshot {
+  accountId: string;
+  asOf: string;
+  balance: number;
+}
+
+/** A monthly spending cap on the Goals screen. */
+export interface CategoryGoal {
+  id: string;
+  category: TransactionCategory;
+  monthlyCap: number;
+  note?: string;
 }
 
 export interface InvestmentHolding {
@@ -66,6 +98,85 @@ export interface Upload {
   transactionCount: number;
   periodStart: string;
   periodEnd: string;
+}
+
+/** Statement header values read alongside the rows. They fill in the account's
+ *  institution, mask and billing cycle when the statement is reviewed. */
+export interface StatementFacts {
+  previousBalance?: number;
+  closingBalance?: number;
+  statementEndDate?: string;
+  institution?: string;
+  mask?: string;
+  creditLimit?: number;
+  statementCloseDate?: string;
+  paymentDue?: number;
+  paymentDueDate?: string;
+  minimumPayment?: number;
+  interestRate?: number;
+  /** Investment statements only. */
+  totalValue?: number;
+  statementDate?: string;
+}
+
+/**
+ * pending → processing → processed → reviewed, one document at a time per user.
+ * `failed` is the exit for a file that couldn't be read; it can be retried.
+ */
+export type DocumentStatus = "pending" | "processing" | "processed" | "reviewed" | "failed";
+
+/** An uploaded statement in the queue. The file itself stays in the database. */
+export interface StatementDocument {
+  id: string;
+  filename: string;
+  fileSize: number;
+  accountName: string;
+  accountType: AccountType;
+  status: DocumentStatus;
+  /** Why it failed, when it did. */
+  error?: string;
+  /** Rows (or holdings) read from the file. Set once processed. */
+  rowCount?: number;
+  /** Rows reviewing it saved. Set once reviewed. */
+  insertedCount?: number;
+  /** Rows left out because an earlier statement had already added them. */
+  skippedCount?: number;
+  createdAt: string;
+  /** When it reached its current status. */
+  statusAt: string;
+}
+
+/** What processing read out of a document, kept until it is reviewed. */
+export interface DocumentResult {
+  transactions: Transaction[];
+  holdings: InvestmentHolding[];
+  facts: StatementFacts;
+}
+
+/** Saving is blocked while unconfirmed rows sit below this confidence. */
+export const REVIEW_THRESHOLD = 0.8;
+
+/** What the user decided about one row (or holding) on the review screen. */
+export interface ReviewDecision {
+  id: string;
+  /** `already_added`: an earlier statement saved it; counted but not saved again. */
+  action: "save" | "already_added" | "exclude";
+  /** Kept although it matches a saved transaction. */
+  matchSeen?: boolean;
+  category?: TransactionCategory;
+  confirmed?: boolean;
+  amount?: number;
+  type?: "credit" | "debit";
+}
+
+/** One document status change, shown under the header bell. */
+export interface DocumentNotification {
+  id: string;
+  documentId: string;
+  filename: string;
+  status: DocumentStatus;
+  createdAt: string;
+  read: boolean;
 }
 
 export interface DashboardData {

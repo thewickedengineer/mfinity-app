@@ -119,9 +119,106 @@ export async function ensureSchema() {
   await sql`ALTER TABLE holdings     ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
   await sql`ALTER TABLE uploads      ADD COLUMN IF NOT EXISTS user_id TEXT REFERENCES users(id)`;
 
+  // ── UI makeover additions ─────────────────────────────────────────────────
+  // Account metadata the Accounts / Account-detail screens need. Populated from
+  // statement parsing where available, otherwise editable on the account card.
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS institution TEXT`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS mask TEXT`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS credit_limit NUMERIC(18,2)`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS statement_close_date DATE`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS payment_due NUMERIC(18,2)`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS payment_due_date DATE`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS minimum_payment NUMERIC(18,2)`;
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS interest_rate NUMERIC(6,3)`;
+
+  // Categorisation confidence drives the import review queue and the
+  // "needs review" flag chip on Transactions.
+  await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS confidence NUMERIC(4,3)`;
+  await sql`ALTER TABLE transactions ADD COLUMN IF NOT EXISTS needs_review BOOLEAN NOT NULL DEFAULT false`;
+
+  // Net-worth history behind the Overview sparkline and its 30D delta.
+  await sql`
+    CREATE TABLE IF NOT EXISTS balance_snapshots (
+      id         TEXT PRIMARY KEY,
+      user_id    TEXT REFERENCES users(id),
+      account_id TEXT NOT NULL,
+      as_of      DATE NOT NULL,
+      balance    NUMERIC(18,2) NOT NULL,
+      UNIQUE (user_id, account_id, as_of)
+    )
+  `;
+
+  // Monthly spending caps behind the Goals screen.
+  await sql`
+    CREATE TABLE IF NOT EXISTS category_goals (
+      id          TEXT PRIMARY KEY,
+      user_id     TEXT REFERENCES users(id),
+      category    TEXT NOT NULL,
+      monthly_cap NUMERIC(18,2) NOT NULL,
+      note        TEXT,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      UNIQUE (user_id, category)
+    )
+  `;
+
+  // Statement queue: uploaded files wait here to be read and reviewed.
+  await sql`
+    CREATE TABLE IF NOT EXISTS statement_documents (
+      id             TEXT PRIMARY KEY,
+      seq            BIGSERIAL,
+      user_id        TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      filename       TEXT NOT NULL,
+      file_size      INTEGER NOT NULL,
+      content        BYTEA NOT NULL,
+      account_name   TEXT NOT NULL,
+      account_type   TEXT NOT NULL,
+      status         TEXT NOT NULL DEFAULT 'pending'
+                     CHECK (status IN ('pending','processing','processed','reviewed','failed')),
+      error          TEXT,
+      result         JSONB,
+      row_count      INTEGER,
+      inserted_count INTEGER,
+      skipped_count  INTEGER,
+      attempts       INTEGER NOT NULL DEFAULT 0,
+      claim_token    TEXT,
+      heartbeat_at   TIMESTAMPTZ,
+      created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      status_at      TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+  `;
+
+  // Every status change, shown under the header bell.
+  await sql`
+    CREATE TABLE IF NOT EXISTS document_notifications (
+      id          TEXT PRIMARY KEY,
+      seq         BIGSERIAL,
+      user_id     TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      document_id TEXT NOT NULL REFERENCES statement_documents(id) ON DELETE CASCADE,
+      filename    TEXT NOT NULL,
+      status      TEXT NOT NULL,
+      created_at  TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      read_at     TIMESTAMPTZ
+    )
+  `;
+
+  // These hold whole bank statements. The app connects as the table owner and
+  // is unaffected; with no policies, Supabase's public REST API can't read them.
+  await sql`ALTER TABLE statement_documents    ENABLE ROW LEVEL SECURITY`;
+  await sql`ALTER TABLE document_notifications ENABLE ROW LEVEL SECURITY`;
+
+  // One document at a time per user, enforced here rather than by timing.
+  await sql`
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_documents_one_processing
+      ON statement_documents (user_id) WHERE status = 'processing'
+  `;
+  await sql`CREATE INDEX IF NOT EXISTS idx_documents_user      ON statement_documents (user_id, seq)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_notifications_user  ON document_notifications (user_id, seq)`;
+
   await sql`CREATE INDEX IF NOT EXISTS idx_transactions_date   ON transactions (date)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_transactions_upload ON transactions (upload_id)`;
   await sql`CREATE INDEX IF NOT EXISTS idx_transactions_user   ON transactions (user_id)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_snapshots_user_date ON balance_snapshots (user_id, as_of)`;
+  await sql`CREATE INDEX IF NOT EXISTS idx_goals_user          ON category_goals (user_id)`;
 
   // Seed admin user
   const adminHash = await bcrypt.hash("thewickedengineer", 10);

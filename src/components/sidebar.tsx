@@ -4,165 +4,204 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
-import {
-  LayoutDashboard, Receipt, PieChart, LogOut, ShieldCheck,
-  ChevronDown, Sun, Moon, Menu, X,
-} from "lucide-react";
+import { Sun, Moon, Menu, X, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useTheme } from "./theme-provider";
+import { NAV_GROUPS, type NavItem } from "@/lib/nav";
 import { FinityIcon } from "./finity-logo";
 
-const navItems = [
-  { href: "/", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/spending", label: "Transactions", icon: Receipt },
-  { href: "/insights", label: "Insights", icon: PieChart },
-];
+const WIDTH = 238;
 
-export function Sidebar() {
+function NavLink({ item, active, onNavigate }: { item: NavItem; active: boolean; onNavigate: () => void }) {
+  const Icon = item.icon;
+  return (
+    <Link
+      href={item.href}
+      onClick={onNavigate}
+      aria-current={active ? "page" : undefined}
+      className="relative flex items-center gap-[11px] rounded-lg px-2.5 py-[9px] text-[13.5px] font-medium transition-colors duration-150"
+      style={{
+        background: active ? "var(--emdim)" : "transparent",
+        color: active ? "var(--nav-active)" : "var(--ink2)",
+      }}
+    >
+      {active && (
+        <span
+          aria-hidden
+          className="absolute left-0 top-1 bottom-1 rounded-r"
+          style={{ width: 2, background: "var(--em)" }}
+        />
+      )}
+      <Icon style={{ width: 17, height: 17 }} />
+      <span className="truncate">{item.label}</span>
+      {item.badge && (
+        <span className="mf-num ml-auto text-[10px] font-bold" style={{ color: "var(--ink3)" }}>
+          {item.badge}
+        </span>
+      )}
+      {item.pulse && (
+        <span
+          aria-hidden
+          className="mf-pulse ml-auto rounded-full"
+          style={{ width: 6, height: 6, background: "var(--em)" }}
+        />
+      )}
+    </Link>
+  );
+}
+
+function SidebarBody({ onNavigate }: { onNavigate: () => void }) {
   const pathname = usePathname();
   const { data: session } = useSession();
   const { theme, toggle } = useTheme();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const isAdmin = (session?.user as { isAdmin?: boolean })?.isAdmin;
+
   const userName = session?.user?.name ?? "";
-  const initial = userName.charAt(0).toUpperCase();
+  const initial = userName.charAt(0).toUpperCase() || "?";
 
-  function closeMobile() { setMobileOpen(false); }
-
-  const navContent = (
+  return (
     <>
-      {/* Logo */}
-      <div className="px-6 py-5 flex items-center gap-3">
-        <FinityIcon size={48} />
-        <span
-          className="text-xl font-bold tracking-tight"
-          style={{ color: theme === "light" ? "#1e3a5f" : "#10b981" }}
-        >
-          mFinity
-        </span>
+      {/* Brand */}
+      <div
+        className="flex items-center gap-2.5 px-[18px] pb-4 pt-[18px]"
+        style={{ borderBottom: "1px solid var(--line)" }}
+      >
+        <FinityIcon size={34} />
+        <div className="min-w-0">
+          <div className="text-[16px] font-bold leading-tight tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
+            mFinity
+          </div>
+          <div
+            className="text-[9px] font-bold uppercase leading-tight tracking-[.16em]"
+            style={{ color: "var(--em)" }}
+          >
+            AI Finance OS
+          </div>
+        </div>
       </div>
 
-      {/* Navigation */}
-      <nav className="flex-1 px-3 mt-2">
-        {navItems.map((item) => {
-          const isActive = pathname === item.href;
-          const Icon = item.icon;
+      {/* Nav */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4">
+        {NAV_GROUPS.map((group, i) => {
+          const items = group.items.filter((it) => it.enabled);
+          if (items.length === 0) return null;
           return (
-            <Link
-              key={item.href}
-              href={item.href}
-              onClick={closeMobile}
-              className={cn("flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all mb-1")}
-              style={
-                isActive
-                  ? { background: "rgba(16,185,129,0.15)", color: "#10b981" }
-                  : { color: "var(--muted)" }
-              }
-            >
-              <Icon className="w-5 h-5" />
-              {item.label}
-            </Link>
+            <div key={group.label} style={{ marginTop: i === 0 ? 0 : 18 }}>
+              <div
+                className="px-2.5 pb-1.5 text-[9.5px] font-bold uppercase tracking-[.18em]"
+                style={{ color: "var(--ink3)" }}
+              >
+                {group.label}
+              </div>
+              <div className="flex flex-col gap-0.5">
+                {items.map((item) => (
+                  <NavLink
+                    key={item.href}
+                    item={item}
+                    active={pathname === item.href || (item.href !== "/" && pathname.startsWith(item.href + "/"))}
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </div>
+            </div>
           );
         })}
       </nav>
 
-      {/* Bottom section */}
-      <div className="px-4 pb-4 space-y-1">
+      {/* Footer */}
+      <div className="flex items-center gap-2.5 p-3" style={{ borderTop: "1px solid var(--line)" }}>
+        <div
+          className="flex shrink-0 items-center justify-center text-[12px] font-bold"
+          style={{
+            width: 30, height: 30, borderRadius: 8,
+            background: "linear-gradient(135deg,#34d399,#059669)",
+            color: "var(--on-em)",
+          }}
+        >
+          {initial}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-[12.5px] font-semibold" style={{ color: "var(--ink)" }}>
+            {userName}
+          </div>
+          <div className="truncate text-[10.5px]" style={{ color: "var(--ink3)" }}>
+            {session?.user?.email}
+          </div>
+        </div>
         <button
           onClick={toggle}
-          className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-sm font-medium transition-all hover:opacity-80"
-          style={{ color: "var(--muted)", background: "rgba(128,128,128,0.07)" }}
+          aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+          className="flex shrink-0 items-center justify-center rounded-lg p-1.5 transition-colors duration-150"
+          style={{ border: "1px solid var(--line)", color: "var(--ink2)" }}
         >
-          {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
-          {theme === "dark" ? "Light mode" : "Dark mode"}
+          {theme === "dark" ? <Sun style={{ width: 15, height: 15 }} /> : <Moon style={{ width: 15, height: 15 }} />}
         </button>
-
-        <div
-          className="flex items-center gap-3 px-3 py-2.5 rounded-xl"
-          style={{ background: "rgba(128,128,128,0.07)" }}
-        >
-          <div
-            className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 text-sm font-bold text-white"
-            style={{ background: "linear-gradient(135deg,#10b981,#059669)" }}
-          >
-            {isAdmin ? <ShieldCheck className="w-4 h-4" /> : initial}
-          </div>
-          <div className="flex-1 min-w-0">
-            <p className="text-sm font-semibold truncate" style={{ color: "var(--foreground)" }}>{userName}</p>
-            <p className="text-xs truncate" style={{ color: "var(--muted)" }}>
-              {isAdmin ? "Administrator" : session?.user?.email}
-            </p>
-          </div>
-          <ChevronDown className="w-4 h-4 flex-shrink-0" style={{ color: "var(--muted)" }} />
-        </div>
-
         <button
           onClick={() => signOut({ callbackUrl: "/login" })}
-          className="flex items-center gap-2 w-full px-3 py-2.5 rounded-xl text-sm transition-colors hover:opacity-70"
-          style={{ color: "var(--muted)" }}
+          aria-label="Sign out"
+          className="flex shrink-0 items-center justify-center rounded-lg p-1.5 transition-colors duration-150"
+          style={{ border: "1px solid var(--line)", color: "var(--ink2)" }}
         >
-          <LogOut className="w-4 h-4" />
-          Sign out
+          <LogOut style={{ width: 15, height: 15 }} />
         </button>
       </div>
     </>
   );
+}
+
+export function Sidebar() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const close = () => setMobileOpen(false);
 
   return (
     <>
-      {/* ── Mobile top bar ───────────────────────────────────────────────── */}
+      {/* Mobile top bar */}
       <header
-        className="lg:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between px-4 h-14"
-        style={{ background: "var(--sidebar-bg)", borderBottom: "1px solid var(--border)" }}
+        className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between px-4 lg:hidden"
+        style={{ background: "var(--bg)", borderBottom: "1px solid var(--line)" }}
       >
         <div className="flex items-center gap-2">
-          <FinityIcon size={32} />
-          <span className="text-base font-bold" style={{ color: theme === "light" ? "#1e3a5f" : "#10b981" }}>
+          <FinityIcon size={28} />
+          <span className="text-[15px] font-bold tracking-[-0.02em]" style={{ color: "var(--ink)" }}>
             mFinity
           </span>
         </div>
         <button
           onClick={() => setMobileOpen(true)}
-          className="p-2 rounded-xl transition-opacity hover:opacity-70"
-          style={{ color: "var(--foreground)" }}
           aria-label="Open menu"
+          className="rounded-lg p-2"
+          style={{ color: "var(--ink2)", border: "1px solid var(--line)" }}
         >
-          <Menu className="w-5 h-5" />
+          <Menu style={{ width: 17, height: 17 }} />
         </button>
       </header>
 
-      {/* ── Mobile drawer ────────────────────────────────────────────────── */}
+      {/* Mobile drawer */}
       {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          {/* Backdrop */}
-          <div
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
-            onClick={closeMobile}
-          />
-          {/* Drawer panel */}
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div className="absolute inset-0 bg-black/60" onClick={close} />
           <aside
-            className="relative w-72 flex flex-col animate-slide-up"
-            style={{ background: "var(--sidebar-bg)", borderRight: "1px solid var(--border)" }}
+            className="mf-rise relative flex flex-col"
+            style={{ width: WIDTH, background: "var(--panel)", borderRight: "1px solid var(--line)" }}
           >
             <button
-              onClick={closeMobile}
-              className="absolute right-3 top-3 p-2 rounded-xl hover:opacity-70"
-              style={{ color: "var(--muted)" }}
+              onClick={close}
               aria-label="Close menu"
+              className="absolute right-2.5 top-3 rounded-lg p-1.5"
+              style={{ color: "var(--ink2)" }}
             >
-              <X className="w-5 h-5" />
+              <X style={{ width: 16, height: 16 }} />
             </button>
-            {navContent}
+            <SidebarBody onNavigate={close} />
           </aside>
         </div>
       )}
 
-      {/* ── Desktop sidebar ──────────────────────────────────────────────── */}
+      {/* Desktop sidebar */}
       <aside
-        className="hidden lg:flex fixed left-0 top-0 bottom-0 w-64 flex-col z-30"
-        style={{ background: "var(--sidebar-bg)", borderRight: "1px solid var(--border)" }}
+        className={cn("sticky top-0 hidden h-screen shrink-0 flex-col lg:flex")}
+        style={{ width: WIDTH, background: "var(--panel)", borderRight: "1px solid var(--line)" }}
       >
-        {navContent}
+        <SidebarBody onNavigate={close} />
       </aside>
     </>
   );

@@ -1,39 +1,41 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
-
-type Theme = "dark" | "light";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
+import { THEME_COOKIE, type Theme } from "@/lib/theme";
 
 const ThemeContext = createContext<{ theme: Theme; toggle: () => void }>({
   theme: "dark",
   toggle: () => {},
 });
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("dark");
+/**
+ * The theme is rendered by the server from the `finity-theme` cookie and set on
+ * <html data-theme>. Server and client therefore always agree — no pre-paint
+ * script, no flash, and no hydration mismatch. The toggle writes the cookie so
+ * the next request renders the same way.
+ */
+export function ThemeProvider({
+  children,
+  initial,
+}: {
+  children: React.ReactNode;
+  initial: Theme;
+}) {
+  const [theme, setTheme] = useState<Theme>(initial);
 
-  useEffect(() => {
-    const saved = localStorage.getItem("finity-theme") as Theme | null;
-    if (saved === "light" || saved === "dark") {
-      setTheme(saved);
-      document.documentElement.setAttribute("data-theme", saved);
-    } else {
-      document.documentElement.setAttribute("data-theme", "dark");
-    }
+  const toggle = useCallback(() => {
+    setTheme((current) => {
+      const next: Theme = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      // One year, site-wide. Not sensitive — a display preference.
+      document.cookie = `${THEME_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+      return next;
+    });
   }, []);
 
-  function toggle() {
-    const next = theme === "dark" ? "light" : "dark";
-    setTheme(next);
-    localStorage.setItem("finity-theme", next);
-    document.documentElement.setAttribute("data-theme", next);
-  }
+  const value = useMemo(() => ({ theme, toggle }), [theme, toggle]);
 
-  return (
-    <ThemeContext.Provider value={{ theme, toggle }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;
 }
 
 export function useTheme() {

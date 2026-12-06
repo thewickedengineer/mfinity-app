@@ -1,255 +1,133 @@
 "use client";
 
-import { useState, useEffect, Suspense } from "react";
+import { Suspense, useState } from "react";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { Loader2, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
-import { FinityIconStatic } from "@/components/finity-logo";
+import { AlertCircle } from "lucide-react";
+import { AuthLayout, AuthHeading, AuthFooterLink } from "@/components/auth/auth-layout";
+import { Field, PasswordField, SubmitButton, Banner } from "@/components/auth/auth-field";
 
-
-const features = [
-  "Track every cent automatically",
-  "Get smart spending insights",
-  "Plan and achieve goals",
-  "Bank-level security",
+const FEATURES = [
+  "Every statement parsed and categorised",
+  "Balances, cycles and due dates in one place",
+  "Caps that warn you before you go over",
+  "Your data, in your own Supabase",
 ];
 
-// Wrapped in Suspense so useSearchParams works in the App Router
+const SIGNIN_ERRORS: Record<string, string> = {
+  user_not_found: "No account found with that email address.",
+  wrong_password: "That password doesn't match this account.",
+  missing_credentials: "Enter your email address and password.",
+};
+
 function LoginForm() {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // NextAuth redirects to /login?error=CredentialsSignin on failed login.
-  // Read that param once on mount so the error survives the page reload.
-  useEffect(() => {
-    const err = searchParams.get("error");
-    if (err) {
-      setError("Invalid email or password.");
-    }
-  }, [searchParams]);
+  // NextAuth redirects to /login?error=CredentialsSignin&code=... on failed
+  // login, so the message is derived from the URL rather than copied into state
+  // on mount. The code comes from the CredentialsSignin subclasses in lib/auth.
+  const [submitError, setSubmitError] = useState("");
+  const [dismissedUrlError, setDismissedUrlError] = useState(false);
+  const urlError = !dismissedUrlError && searchParams.get("error")
+    ? SIGNIN_ERRORS[searchParams.get("code") ?? ""] ?? "Invalid email or password."
+    : "";
+  const error = submitError || urlError;
 
-  function isValidEmail(v: string) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  function setError(message: string) {
+    setSubmitError(message);
+    setDismissedUrlError(true);
   }
 
   function validateEmail() {
     const v = email.trim();
     if (!v) { setEmailError("Email address is required."); return false; }
-    if (!isValidEmail(v)) { setEmailError("Enter a valid email address."); return false; }
     setEmailError("");
     return true;
   }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    const emailOk = validateEmail();
-    if (!emailOk) return;
-    if (!password) {
-      setError("Please enter your password.");
-      return;
-    }
+    if (!validateEmail()) return;
+    if (!password) { setError("Please enter your password."); return; }
 
     setLoading(true);
     setError("");
 
     // Let NextAuth handle both success and failure redirects:
     //   success  → callbackUrl ("/")
-    //   failure  → /login?error=CredentialsSignin  (caught by useEffect above)
+    //   failure  → /login?error=CredentialsSignin  (read from the URL above)
     // Using redirect:true (default) avoids the NextAuth v5 client-side hang
     // that occurs when redirect:false is used with invalid credentials.
     try {
-      await signIn("credentials", {
-        email: email.trim(),
-        password,
-        callbackUrl: "/",
-      });
+      await signIn("credentials", { email: email.trim(), password, callbackUrl: "/" });
     } catch {
-      // Only runs if signIn itself throws before redirecting (e.g. network error)
       setError("Something went wrong. Please try again.");
       setLoading(false);
     }
   }
 
   return (
-    <div className="w-full max-w-[420px]">
-      {/* Mobile logo */}
-      <div className="flex items-center gap-2 mb-8 lg:hidden">
-        <FinityIconStatic size={40} variant="dark" />
-        <span className="text-xl font-bold" style={{ color: "#0d1629" }}>mFinity</span>
-      </div>
+    <>
+      <AuthHeading title="Sign in" sub="Pick up where you left off." />
 
-      {/* Desktop logo */}
-      <div className="hidden lg:flex items-center justify-center gap-2 mb-8">
-        <FinityIconStatic size={48} variant="light" />
-        <span className="text-2xl font-bold" style={{ color: "#1e3a5f" }}>mFinity</span>
-      </div>
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Field
+          label="Email address"
+          type="text"
+          autoComplete="username"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(v) => { setEmail(v); if (emailError) setEmailError(""); if (error) setError(""); }}
+          onBlur={validateEmail}
+          error={emailError}
+        />
 
-      <h2 className="text-2xl font-bold text-center mb-1" style={{ color: "#0d1629" }}>
-        Sign in to your account
-      </h2>
-      <p className="text-center text-sm mb-8" style={{ color: "#64748b" }}>
-        Enter your credentials to access your dashboard
-      </p>
-
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
-        <div className="space-y-1.5">
-          <label className="block text-sm font-semibold" style={{ color: "#0f172a" }}>
-            Email address
-          </label>
-          <input
-            type="email"
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(""); if (error) setError(""); }}
-            onBlur={validateEmail}
-            className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
-            style={{
-              border: `1.5px solid ${emailError ? "#ef4444" : "#e2e8f0"}`,
-              color: "#0f172a",
-              background: "#fff",
-            }}
-            onFocus={(e) => (e.currentTarget.style.borderColor = emailError ? "#ef4444" : "#10b981")}
-          />
-          {emailError && (
-            <p className="flex items-center gap-1.5 text-xs" style={{ color: "#ef4444" }}>
-              <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-              {emailError}
-            </p>
-          )}
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between">
-            <label className="block text-sm font-semibold" style={{ color: "#0f172a" }}>
-              Password
-            </label>
+        <PasswordField
+          label="Password"
+          autoComplete="current-password"
+          value={password}
+          onChange={(v) => { setPassword(v); if (error) setError(""); }}
+          right={
             <Link
               href="/forgot-password"
-              className="text-xs font-medium hover:underline"
-              style={{ color: "#10b981" }}
+              className="text-[11.5px] font-medium hover:underline"
+              style={{ color: "var(--em)" }}
             >
               Forgot password?
             </Link>
-          </div>
-          <div className="relative">
-            <input
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => { setPassword(e.target.value); if (error) setError(""); }}
-              className="w-full px-4 py-3 pr-12 rounded-xl text-sm outline-none transition-all"
-              style={{
-                border: "1.5px solid #e2e8f0",
-                color: "#0f172a",
-                background: "#fff",
-              }}
-              onFocus={(e) => (e.currentTarget.style.borderColor = "#10b981")}
-              onBlur={(e) => (e.currentTarget.style.borderColor = "#e2e8f0")}
-            />
-            <button
-              type="button"
-              tabIndex={-1}
-              onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg"
-              style={{ color: "#94a3b8" }}
-            >
-              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-            </button>
-          </div>
-        </div>
+          }
+        />
 
         {error && (
-          <div
-            className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm"
-            style={{ background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca" }}
-          >
-            <AlertCircle className="w-4 h-4 flex-shrink-0" />
-            {error}
-          </div>
+          <Banner tone="bad" icon={<AlertCircle style={{ width: 13, height: 13 }} />}>{error}</Banner>
         )}
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full py-3.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 transition-opacity hover:opacity-90"
-          style={{
-            background: loading ? "#94a3b8" : "linear-gradient(135deg,#10b981,#059669)",
-            cursor: loading ? "not-allowed" : "pointer",
-          }}
-        >
-          {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Signing in…</> : "Sign in"}
-        </button>
+        <SubmitButton loading={loading} loadingLabel="Signing in…">Sign in</SubmitButton>
       </form>
 
-      <p className="text-center text-sm mt-6" style={{ color: "#64748b" }}>
-        No account?{" "}
-        <Link href="/signup" className="font-semibold hover:underline" style={{ color: "#10b981" }}>
-          Create one
-        </Link>
-      </p>
-    </div>
+      <AuthFooterLink prompt="No account?" href="/signup" label="Create one" />
+    </>
   );
 }
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex">
-      {/* Left panel */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-[45%] p-12"
-        style={{
-          background: "linear-gradient(150deg, #0c1a2e 0%, #0d2a3d 55%, #0a2e38 100%)",
-        }}
-      >
-        {/* Logo */}
-        <div className="flex items-center gap-3">
-          <FinityIconStatic size={48} variant="dark" />
-          <span className="text-2xl font-bold text-white tracking-tight">mFinity</span>
-        </div>
-
-        {/* Hero */}
-        <div>
-          <h1 className="text-4xl font-bold text-white leading-tight mb-8">
-            Welcome back to<br />your finances.
-          </h1>
-          <ul className="space-y-4 mb-10">
-            {features.map((f) => (
-              <li key={f} className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0" style={{ color: "#10b981" }} />
-                <span className="text-white/80 text-sm">{f}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Testimonial */}
-          <div
-            className="rounded-2xl p-6"
-            style={{ background: "rgba(255,255,255,0.07)", backdropFilter: "blur(8px)" }}
-          >
-            <p className="text-white/80 text-sm leading-relaxed mb-3">
-              &ldquo;mFinity helped me save over $5,000 in just six months. It&apos;s a game-changer!&rdquo;
-            </p>
-            <p className="text-white text-sm font-semibold">- Drashti T.</p>
-          </div>
-        </div>
-
-        <p className="text-white/30 text-xs">© 2026 mFinity. All rights reserved.</p>
-      </div>
-
-      {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <Suspense fallback={<div />}>
-          <LoginForm />
-        </Suspense>
-      </div>
-    </div>
+    <AuthLayout
+      headline={<>Welcome back to<br />your finances.</>}
+      features={FEATURES}
+      testimonial={{
+        quote: "Every statement I own, parsed and reconciled — I finally know where I stand.",
+        author: "Drashti T.",
+      }}
+    >
+      <Suspense fallback={<div className="h-[300px]" />}>
+        <LoginForm />
+      </Suspense>
+    </AuthLayout>
   );
 }

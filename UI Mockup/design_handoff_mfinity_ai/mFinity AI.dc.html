@@ -1,0 +1,2199 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#10b981;text-decoration:none}
+a:hover{color:#34d399}
+#mf{--bg:#070C16;--panel:#0C1425;--panel2:#111C31;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.14);--ink:#E8EEF5;--ink2:#93A7C0;--ink3:#5F7189;--em:#10B981;--em2:#34D399;--emdim:rgba(16,185,129,.13);--warn:#F59E0B;--bad:#EF4444;--sheen:linear-gradient(135deg,rgba(16,185,129,.18),rgba(16,185,129,0) 60%)}
+#mf[data-theme="light"]{--bg:#F1F3F1;--panel:#FFFFFF;--panel2:#F7F9F8;--line:rgba(15,23,42,.09);--line2:rgba(15,23,42,.16);--ink:#0B1220;--ink2:#54647B;--ink3:#8598AF;--em:#059669;--em2:#10B981;--emdim:rgba(16,185,129,.10);--warn:#B45309;--bad:#DC2626;--sheen:linear-gradient(135deg,rgba(16,185,129,.14),rgba(16,185,129,0) 60%)}
+#mf ::-webkit-scrollbar{width:7px;height:7px}
+#mf ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+#mf ::-webkit-scrollbar-track{background:transparent}
+@keyframes mfpulse{0%,100%{opacity:.35;transform:scale(1)}50%{opacity:1;transform:scale(1.35)}}
+@keyframes mfrise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+</style>
+</helmet>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="s-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"></rect><rect width="7" height="5" x="14" y="3" rx="1"></rect><rect width="7" height="9" x="14" y="12" rx="1"></rect><rect width="7" height="5" x="3" y="16" rx="1"></rect></symbol>
+<symbol id="s-bank" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 18v-7"></path><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"></path><path d="M14 18v-7"></path><path d="M18 18v-7"></path><path d="M3 22h18"></path><path d="M6 18v-7"></path></symbol>
+<symbol id="s-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></symbol>
+<symbol id="s-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17V7"></path><path d="M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8"></path><path d="M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z"></path></symbol>
+<symbol id="s-flag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"></path></symbol>
+<symbol id="s-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"></path><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path><path d="m8 17 4-4 4 4"></path></symbol>
+<symbol id="s-brief" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path><rect width="20" height="14" x="2" y="6" rx="2"></rect></symbol>
+<symbol id="s-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></symbol>
+<symbol id="s-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"></path><path d="M20 2v4"></path><path d="M22 4h-4"></path><circle cx="4" cy="20" r="2"></circle></symbol>
+<symbol id="s-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></symbol>
+<symbol id="s-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></symbol>
+<symbol id="s-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="14" height="20" x="5" y="2" rx="2"></rect><path d="M12 18h.01"></path></symbol>
+<symbol id="s-cleft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></symbol>
+<symbol id="s-cright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></symbol>
+<symbol id="s-cdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></symbol>
+<symbol id="s-aright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></symbol>
+<symbol id="s-aup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></symbol>
+<symbol id="s-upright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></symbol>
+<symbol id="s-downright" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m7 7 10 10"></path><path d="M17 7v10H7"></path></symbol>
+<symbol id="s-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></symbol>
+<symbol id="s-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" x2="12" y1="8" y2="12"></line><line x1="12" x2="12.01" y1="16" y2="16"></line></symbol>
+<symbol id="s-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 7 17l-5-5"></path><path d="m22 10-7.5 7.5L13 16"></path></symbol>
+<symbol id="s-repeat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m2 9 3-3 3 3"></path><path d="M13 18H7a2 2 0 0 1-2-2V6"></path><path d="m22 15-3 3-3-3"></path><path d="M11 6h6a2 2 0 0 1 2 2v10"></path></symbol>
+<symbol id="s-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"></path><path d="M14 2v5a1 1 0 0 0 1 1h5"></path><path d="M10 9H8"></path><path d="M16 13H8"></path><path d="M16 17H8"></path></symbol>
+<symbol id="s-pencil" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"></path><path d="m15 5 4 4"></path></symbol>
+<symbol id="s-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m15 9-6 6"></path><path d="m9 9 6 6"></path></symbol>
+<symbol id="s-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></symbol>
+<symbol id="s-tup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></symbol>
+<symbol id="s-food" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"></path><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0L15 15Zm0 0 7 7"></path><path d="m2.1 21.8 6.4-6.3"></path><path d="m19 5-7 7"></path></symbol>
+<symbol id="s-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a4 4 0 0 1-8 0"></path><path d="M3.103 6.034h17.794"></path><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"></path></symbol>
+<symbol id="s-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></symbol>
+<symbol id="s-coffee" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v2"></path><path d="M14 2v2"></path><path d="M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1"></path><path d="M6 2v2"></path></symbol>
+<symbol id="s-dumbbell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M17.596 12.768a2 2 0 1 0 2.829-2.829l-1.768-1.767a2 2 0 0 0 2.828-2.829l-2.828-2.828a2 2 0 0 0-2.829 2.828l-1.767-1.768a2 2 0 1 0-2.829 2.829z"></path><path d="m2.5 21.5 1.4-1.4"></path><path d="m20.1 3.9 1.4-1.4"></path><path d="M5.343 21.485a2 2 0 1 0 2.829-2.828l1.767 1.768a2 2 0 1 0 2.829-2.829l-6.364-6.364a2 2 0 1 0-2.829 2.829l1.768 1.767a2 2 0 0 0-2.828 2.829z"></path><path d="m9.6 14.4 4.8-4.8"></path></symbol>
+<symbol id="s-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></symbol>
+<symbol id="s-swap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3 4 7l4 4"></path><path d="M4 7h16"></path><path d="m16 21 4-4-4-4"></path><path d="M20 17H4"></path></symbol>
+<symbol id="s-zap" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></symbol>
+<symbol id="s-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"></path><circle cx="7" cy="17" r="2"></circle><path d="M9 17h6"></path><circle cx="17" cy="17" r="2"></circle></symbol>
+<symbol id="s-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"></rect><path d="M7 3v18"></path><path d="M3 7.5h4"></path><path d="M3 12h18"></path><path d="M3 16.5h4"></path><path d="M17 3v18"></path><path d="M17 7.5h4"></path><path d="M17 16.5h4"></path></symbol>
+<symbol id="s-cart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></symbol>
+<symbol id="s-house" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"></path><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></symbol>
+<symbol id="s-cash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></symbol>
+<symbol id="s-percent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><line x1="19" x2="5" y1="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></symbol>
+<symbol id="s-dots" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"></circle><circle cx="19" cy="12" r="1"></circle><circle cx="5" cy="12" r="1"></circle></symbol>
+<symbol id="s-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></symbol>
+<symbol id="s-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"></path></symbol>
+<symbol id="s-news" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-4 0v-9a2 2 0 0 1 2-2h2"></path><path d="M18 14h-8"></path><path d="M15 18h-5"></path><path d="M10 6h8v4h-8z"></path></symbol>
+<symbol id="s-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><path d="M16 3.128a4 4 0 0 1 0 7.744"></path><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><circle cx="9" cy="7" r="4"></circle></symbol>
+<symbol id="s-scale" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1"></path><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1"></path><path d="M7 21h10"></path><path d="M12 3v18"></path><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"></path></symbol>
+<symbol id="s-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></symbol>
+<symbol id="s-tdown" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M16 17h6v-6"></path><path d="m22 17-8.5-8.5-5 5L2 7"></path></symbol>
+<symbol id="s-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="M12 5v14"></path></symbol>
+<symbol id="s-piggy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M11 17h3v2a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1v-3a3.16 3.16 0 0 0 2-2h1a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1h-1a5 5 0 0 0-2-4V3a4 4 0 0 0-3.2 1.6l-.3.4H11a6 6 0 0 0-6 6v1a5 5 0 0 0 2 4v3a1 1 0 0 0 1 1h2a1 1 0 0 0 1-1z"></path><path d="M16 10h.01"></path><path d="M2 8v1a2 2 0 0 0 2 2h1"></path></symbol>
+</defs></svg>
+
+<div id="mf" data-theme="{{ theme }}" style="display:flex;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Geist,system-ui,sans-serif;-webkit-font-smoothing:antialiased">
+
+<aside style="width:238px;flex:none;display:flex;flex-direction:column;background:var(--panel);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;z-index:5">
+  <div style="padding:18px 18px 16px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--line)">
+    <img src="assets/icon.svg" alt="mFinity" width="34" height="34" style="border-radius:9px;display:block">
+    <div style="line-height:1.15">
+      <div style="font-size:16px;font-weight:700;letter-spacing:-0.02em">mFinity</div>
+      <div style="font:700 9px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--em)">AI Finance OS</div>
+    </div>
+  </div>
+
+  <nav style="flex:1;overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:18px">
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);padding:0 8px 8px">Money</div>
+      <button type="button" onClick="{{ navDash }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nDashBar }};text-align:left;cursor:pointer;background:{{ nDashBg }};color:{{ nDashFg }}"><svg width="17" height="17"><use href="#s-dash"></use></svg>Overview</button>
+      <button type="button" onClick="{{ navAcc }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nAccBar }};text-align:left;cursor:pointer;background:{{ nAccBg }};color:{{ nAccFg }}"><svg width="17" height="17"><use href="#s-bank"></use></svg>Accounts</button>
+      <button type="button" onClick="{{ navMonth }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nMonBar }};text-align:left;cursor:pointer;background:{{ nMonBg }};color:{{ nMonFg }}"><svg width="17" height="17"><use href="#s-cal"></use></svg>Month view</button>
+      <button type="button" onClick="{{ navTx }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nTxBar }};text-align:left;cursor:pointer;background:{{ nTxBg }};color:{{ nTxFg }}"><svg width="17" height="17"><use href="#s-receipt"></use></svg>Transactions</button>
+      <button type="button" onClick="{{ navGoals }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nGoalBar }};text-align:left;cursor:pointer;background:{{ nGoalBg }};color:{{ nGoalFg }}"><svg width="17" height="17"><use href="#s-flag"></use></svg>Goals</button>
+      <button type="button" onClick="{{ navImport }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nImpBar }};text-align:left;cursor:pointer;background:{{ nImpBg }};color:{{ nImpFg }}"><svg width="17" height="17"><use href="#s-upload"></use></svg>Import statements</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);padding:0 8px 8px">Invest</div>
+      <button type="button" onClick="{{ navPort }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nPortBar }};text-align:left;cursor:pointer;background:{{ nPortBg }};color:{{ nPortFg }}"><svg width="17" height="17"><use href="#s-brief"></use></svg>Portfolio</button>
+      <button type="button" onClick="{{ navHold }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nHoldBar }};text-align:left;cursor:pointer;background:{{ nHoldBg }};color:{{ nHoldFg }}"><svg width="17" height="17"><use href="#s-scale"></use></svg>Holding detail</button>
+      <button type="button" onClick="{{ navRes }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nResBar }};text-align:left;cursor:pointer;background:{{ nResBg }};color:{{ nResFg }}"><svg width="17" height="17"><use href="#s-search"></use></svg>Research<span style="margin-left:auto;font:700 8.5px/1 'Geist Mono',ui-monospace,monospace;padding:3px 5px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--ink3)">6</span></button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:2px">
+      <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--ink3);padding:0 8px 8px">Intelligence</div>
+      <button type="button" onClick="{{ navChan }}" style="display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:8px;font-size:13.5px;font-weight:500;font-family:inherit;border:0;border-left:2px solid {{ nChaBar }};text-align:left;cursor:pointer;background:{{ nChaBg }};color:{{ nChaFg }}"><svg width="17" height="17"><use href="#s-spark"></use></svg>Chanakya<span style="width:6px;height:6px;border-radius:50%;background:var(--em);margin-left:auto;animation:mfpulse 2.4s ease-in-out infinite"></span></button>
+    </div>
+  </nav>
+
+  <div style="padding:12px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px">
+    <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;font-weight:700;color:#04140E;background:linear-gradient(135deg,#34d399,#059669)">B</div>
+    <div style="flex:1;min-width:0">
+      <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Bhavik Rupa</div>
+      <div style="font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">3 banks · 7 accounts</div>
+    </div>
+    <button type="button" onClick="{{ toggleTheme }}" title="Toggle theme" style="padding:6px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:flex"><svg width="15" height="15"><use href="{{ themeIcon }}"></use></svg></button>
+  </div>
+</aside>
+
+<div style="flex:1;min-width:0;display:flex;flex-direction:column">
+
+  <header style="position:sticky;top:0;z-index:4;display:flex;align-items:center;gap:16px;padding:0 24px;height:58px;background:var(--bg);border-bottom:1px solid var(--line)">
+    <div style="min-width:0">
+      <div style="font-size:15px;font-weight:600;letter-spacing:-0.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ pageTitle }}</div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+      <sc-if value="{{ showMonthPicker }}" hint-placeholder-val="{{ true }}">
+        <div style="display:flex;align-items:center;gap:2px;padding:3px;border-radius:9px;background:var(--panel);border:1px solid var(--line)">
+          <button type="button" style="padding:5px;border-radius:6px;border:0;background:transparent;color:var(--ink3);cursor:pointer;display:flex"><svg width="14" height="14"><use href="#s-cleft"></use></svg></button>
+          <span style="padding:0 10px;font-size:12.5px;font-weight:600;font-family:'Geist Mono',ui-monospace,monospace;letter-spacing:.02em">SEP 2026</span>
+          <button type="button" style="padding:5px;border-radius:6px;border:0;background:transparent;color:var(--ink3);cursor:pointer;display:flex"><svg width="14" height="14"><use href="#s-cright"></use></svg></button>
+        </div>
+      </sc-if>
+      <button type="button" onClick="{{ navMobile }}" title="Mobile designs" style="padding:7px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);cursor:pointer;display:flex"><svg width="15" height="15"><use href="#s-phone"></use></svg></button>
+      <button type="button" onClick="{{ toggleDock }}" style="display:flex;align-items:center;gap:7px;padding:7px 12px;border-radius:8px;font-size:12.5px;font-weight:600;font-family:inherit;cursor:pointer;border:1px solid var(--em);color:var(--em);background:var(--emdim)"><svg width="14" height="14"><use href="#s-spark"></use></svg>Ask Chanakya</button>
+    </div>
+  </header>
+
+  <div style="flex:1;min-width:0">
+
+<sc-if value="{{ isDash }}" hint-placeholder-val="{{ true }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden">
+      <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+      <div style="position:relative;padding:22px 24px 0">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Net worth</span>
+          <span style="font:600 10px/1 'Geist Mono',ui-monospace,monospace;padding:4px 7px;border-radius:5px;background:var(--emdim);color:var(--em)">+4.1% · 30D</span>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:14px;margin-top:10px;flex-wrap:wrap">
+          <div style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(30px,4vw,52px);font-weight:700;letter-spacing:-0.045em;line-height:1;white-space:nowrap">$125,970<span style="font-size:0.5em;color:var(--ink3)">.19</span></div>
+          <div style="display:flex;align-items:center;gap:5px;padding-bottom:7px;color:var(--em);font-size:13px;font-weight:600"><svg width="14" height="14"><use href="#s-upright"></use></svg>$4,962.40</div>
+        </div>
+      </div>
+      <div style="position:relative;padding:14px 24px 0">
+        <svg viewBox="0 0 600 90" preserveAspectRatio="none" style="width:100%;height:80px;display:block">
+          <defs><linearGradient id="nwg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#10b981" stop-opacity="0.32"></stop><stop offset="100%" stop-color="#10b981" stop-opacity="0"></stop></linearGradient></defs>
+          <path d="M0,74 L50,70 L100,66 L150,68 L200,58 L250,52 L300,55 L350,44 L400,38 L450,34 L500,26 L550,20 L600,12 L600,90 L0,90 Z" fill="url(#nwg)"></path>
+          <path d="M0,74 L50,70 L100,66 L150,68 L200,58 L250,52 L300,55 L350,44 L400,38 L450,34 L500,26 L550,20 L600,12" fill="none" stroke="#10b981" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>
+        </svg>
+      </div>
+      <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-top:1px solid var(--line);margin-top:8px">
+        <div style="padding:14px 24px;border-right:1px solid var(--line)">
+          <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Cash</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.3vw,19px);font-weight:600;letter-spacing:-0.02em;white-space:nowrap">$24,652.88</div>
+        </div>
+        <div style="padding:14px 24px;border-right:1px solid var(--line)">
+          <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Card debt</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.3vw,19px);font-weight:600;letter-spacing:-0.02em;white-space:nowrap;color:var(--bad)">−$3,831.34</div>
+        </div>
+        <div style="padding:14px 24px">
+          <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Invested</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(15px,1.3vw,19px);font-weight:600;letter-spacing:-0.02em;white-space:nowrap">$105,148.65</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-width:0">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--ink3)">01</span>
+        <span style="font-size:13px;font-weight:600">Needs your attention</span>
+        <span style="margin-left:auto;font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.12em;padding:4px 6px;border-radius:5px;background:rgba(245,158,11,.14);color:var(--warn)">3</span>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column">
+        <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="3">
+          <div style="display:flex;gap:11px;padding:13px 18px;border-bottom:1px solid var(--line);align-items:flex-start">
+            <div style="width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ a.tint }};color:{{ a.color }}"><svg width="14" height="14"><use href="{{ a.icon }}"></use></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12.5px;font-weight:600;line-height:1.35">{{ a.title }}</div>
+              <div style="font-size:11.5px;color:var(--ink2);margin-top:3px;line-height:1.4">{{ a.body }}</div>
+            </div>
+            <div style="flex:none;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;white-space:nowrap;color:{{ a.color }}">{{ a.amount }}</div>
+          </div>
+        </sc-for>
+        <button type="button" onClick="{{ navAcc }}" style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 18px;border:0;background:transparent;color:var(--ink2);font-family:inherit;font-size:12px;cursor:pointer">Open accounts<svg width="14" height="14"><use href="#s-aright"></use></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+      <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--ink3)">02</span>
+      <span style="font-size:13px;font-weight:600">Accounts</span>
+      <span style="font-size:11.5px;color:var(--ink3)">· 7 linked</span>
+      <button type="button" onClick="{{ navAcc }}" style="margin-left:auto;font-size:11.5px;font-family:inherit;border:0;background:transparent;color:var(--em);cursor:pointer">View all</button>
+    </div>
+    <div style="display:flex;gap:0;overflow-x:auto">
+      <sc-for list="{{ accountStrip }}" as="a" hint-placeholder-count="5">
+        <button type="button" onClick="{{ a.open }}" style="flex:1;min-width:190px;text-align:left;padding:16px 18px;border:0;border-right:1px solid var(--line);background:transparent;color:inherit;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:9px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <div style="width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:{{ a.tint }};color:{{ a.color }}"><svg width="13" height="13"><use href="{{ a.icon }}"></use></svg></div>
+            <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3)">{{ a.kind }}</span>
+          </div>
+          <div style="font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}</div>
+          <div style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:19px;font-weight:600;letter-spacing:-0.025em;color:{{ a.balColor }}">{{ a.balance }}</div>
+          <div style="height:3px;border-radius:2px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:2px;width:{{ a.barW }};background:{{ a.color }}"></div></div>
+          <div style="font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.meta }}</div>
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--em);background:var(--panel);overflow:hidden;position:relative">
+      <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+      <div style="position:relative;display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <svg width="15" height="15" style="color:var(--em)"><use href="#s-spark"></use></svg>
+        <span style="font-size:13px;font-weight:600">Chanakya noticed</span>
+        <span style="margin-left:auto;font:600 10px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink3)">updated 2h ago</span>
+      </div>
+      <div style="position:relative">
+        <sc-for list="{{ insights }}" as="i" hint-placeholder-count="3">
+          <div style="padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start">
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--em);padding-top:2px">{{ i.n }}</span>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12.5px;font-weight:600;line-height:1.4">{{ i.head }}</div>
+              <div style="font-size:12px;color:var(--ink2);margin-top:4px;line-height:1.5">{{ i.body }}</div>
+              <div style="display:flex;gap:6px;margin-top:9px;flex-wrap:wrap">
+                <span style="font-size:10.5px;padding:4px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--ink2)">{{ i.tag }}</span>
+                <button type="button" onClick="{{ toggleDock }}" style="font-size:10.5px;font-family:inherit;padding:4px 8px;border-radius:5px;background:transparent;border:1px solid var(--line);color:var(--em);cursor:pointer">{{ i.action }}</button>
+              </div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--ink3)">03</span>
+        <span style="font-size:13px;font-weight:600">Income vs spend</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:12px">
+          <span style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--em)"></span>Income</span>
+          <span style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--ink3)"></span>Spend</span>
+        </span>
+      </div>
+      <div style="flex:1;padding:18px;display:flex;align-items:flex-end;gap:6px;min-height:190px">
+        <sc-for list="{{ trend }}" as="m" hint-placeholder-count="12">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0">
+            <div style="width:100%;height:140px;display:flex;align-items:flex-end;justify-content:center;gap:3px">
+              <div style="width:44%;border-radius:2px 2px 0 0;background:var(--em);height:{{ m.incH }}"></div>
+              <div style="width:44%;border-radius:2px 2px 0 0;background:var(--ink3);opacity:.55;height:{{ m.spdH }}"></div>
+            </div>
+            <span style="font:600 9.5px/1 'Geist Mono',ui-monospace,monospace;color:{{ m.labelColor }}">{{ m.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--ink3)">04</span>
+        <span style="font-size:13px;font-weight:600">Category goals · September</span>
+        <button type="button" onClick="{{ navGoals }}" style="margin-left:auto;font-size:11.5px;font-family:inherit;border:0;background:transparent;color:var(--em);cursor:pointer">Manage</button>
+      </div>
+      <sc-for list="{{ goals }}" as="g" hint-placeholder-count="4">
+        <div style="padding:13px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">
+          <div style="width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ g.tint }};color:{{ g.color }}"><svg width="14" height="14"><use href="{{ g.icon }}"></use></svg></div>
+          <div style="flex:1;min-width:0">
+            <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+              <span style="font-size:12.5px;font-weight:600">{{ g.label }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2)">{{ g.figures }}</span>
+            </div>
+            <div style="height:5px;border-radius:3px;margin-top:7px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:3px;width:{{ g.barW }};background:{{ g.barColor }}"></div></div>
+          </div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;width:44px;text-align:right;color:{{ g.barColor }}">{{ g.pct }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--ink3)">05</span>
+        <span style="font-size:13px;font-weight:600">Recurring · next 30 days</span>
+        <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2)">net −$1,384.53</span>
+      </div>
+      <sc-for list="{{ recurring }}" as="r" hint-placeholder-count="6">
+        <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">
+          <div style="width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ r.tint }};color:{{ r.color }}"><svg width="14" height="14"><use href="{{ r.icon }}"></use></svg></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
+            <div style="font-size:10.5px;color:var(--ink3);margin-top:2px">{{ r.cadence }}</div>
+          </div>
+          <div style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:{{ r.amtColor }}">{{ r.amount }}</div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isAccounts }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Cash on hand</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$24,652.88</div>
+      <div style="margin-top:5px;font-size:11px;color:var(--ink3)">2 accounts · Scotiabank</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Owing on cards</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap;color:var(--bad)">−$3,831.34</div>
+      <div style="margin-top:5px;font-size:11px;color:var(--ink3)">15% of $25,000 total limit</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Invested</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$105,148.65</div>
+      <div style="margin-top:5px;font-size:11px;color:var(--em)">+$6,140 unrealized</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--warn);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)">Due in 14 days</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$1,034.62</div>
+      <div style="margin-top:5px;font-size:11px;color:var(--ink3)">Scotia Visa Infinite · Sep 28</div>
+    </div>
+  </div>
+
+  <sc-for list="{{ accountGroups }}" as="grp" hint-placeholder-count="3">
+    <div>
+      <div style="display:flex;align-items:center;gap:9px;padding:2px 2px 10px">
+        <span style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">{{ grp.title }}</span>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink3)">{{ grp.total }}</span>
+        <div style="flex:1;height:1px;background:var(--line)"></div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px">
+        <sc-for list="{{ grp.items }}" as="x" hint-placeholder-count="2">
+          <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+            <div style="padding:16px 18px;display:flex;align-items:flex-start;gap:12px">
+              <div style="width:34px;height:34px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ x.tint }};color:{{ x.color }}"><svg width="17" height="17"><use href="{{ x.icon }}"></use></svg></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.name }}</div>
+                <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink3);margin-top:3px">{{ x.mask }}</div>
+              </div>
+              <div style="text-align:right">
+                <div style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:20px;font-weight:600;letter-spacing:-0.03em;color:{{ x.balColor }}">{{ x.balance }}</div>
+                <div style="font-size:10.5px;color:var(--ink3);margin-top:2px">{{ x.sub }}</div>
+              </div>
+            </div>
+            <sc-if value="{{ x.isCard }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:0 18px 14px">
+                <div style="display:flex;align-items:baseline;justify-content:space-between;margin-bottom:6px">
+                  <span style="font-size:10.5px;color:var(--ink3)">{{ x.utilLabel }}</span>
+                  <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:{{ x.utilColor }}">{{ x.utilPct }}</span>
+                </div>
+                <div style="height:5px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:3px;width:{{ x.utilW }};background:{{ x.utilColor }}"></div></div>
+              </div>
+              <div style="padding:11px 18px;border-top:1px solid var(--line);background:var(--panel2);display:flex;align-items:center;gap:9px">
+                <svg width="13" height="13" style="color:{{ x.dueColor }};flex:none"><use href="#s-clock"></use></svg>
+                <span style="font-size:11.5px;color:var(--ink2)">{{ x.dueText }}</span>
+                <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;color:{{ x.dueColor }}">{{ x.dueAmount }}</span>
+              </div>
+            </sc-if>
+            <div style="margin-top:auto;padding:11px 18px;border-top:1px solid var(--line);display:flex;align-items:center;gap:10px">
+              <span style="font-size:10.5px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ x.activity }}</span>
+              <button type="button" onClick="{{ x.open }}" style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;font-family:inherit;border:0;background:transparent;color:var(--em);cursor:pointer;white-space:nowrap">Open<svg width="13" height="13"><use href="#s-aright"></use></svg></button>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </sc-for>
+
+  <button type="button" onClick="{{ navImport }}" style="display:flex;align-items:center;justify-content:center;gap:9px;padding:16px;border-radius:12px;border:1px dashed var(--line2);background:transparent;color:var(--ink2);font-family:inherit;font-size:12.5px;cursor:pointer">
+    <svg width="15" height="15"><use href="#s-upload"></use></svg>Add an account by importing a statement
+  </button>
+</div>
+</sc-if>
+
+<sc-if value="{{ isAccount }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)">
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" onClick="{{ navAcc }}" style="padding:5px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer;display:flex"><svg width="13" height="13"><use href="#s-cleft"></use></svg></button>
+          <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(245,158,11,.16);color:#F59E0B"><svg width="15" height="15"><use href="#s-card"></use></svg></div>
+          <div>
+            <div style="font-size:14px;font-weight:600">Amex Cobalt</div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3);margin-top:2px">•••• 3007 · credit card</div>
+          </div>
+        </div>
+        <div style="margin-top:18px;font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Current balance</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:38px;font-weight:700;letter-spacing:-0.04em;line-height:1;color:var(--bad)">−$2,184.32</div>
+        <div style="margin-top:12px;display:flex;align-items:baseline;justify-content:space-between">
+          <span style="font-size:11px;color:var(--ink3)">$2,184 of $8,000 limit</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;color:var(--warn)">27%</span>
+        </div>
+        <div style="height:6px;border-radius:3px;margin-top:6px;background:var(--line);overflow:hidden;position:relative">
+          <div style="height:100%;border-radius:3px;width:27%;background:var(--warn)"></div>
+          <div style="position:absolute;top:-2px;bottom:-2px;left:30%;width:1px;background:var(--ink2)"></div>
+        </div>
+        <div style="margin-top:5px;font-size:10px;color:var(--ink3)">marker at 30% — the line that affects your credit score</div>
+      </div>
+
+      <div style="padding:20px 22px;border-right:1px solid var(--line);display:flex;flex-direction:column">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--warn)">Payment due</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;letter-spacing:-0.03em">$2,184.32</div>
+        <div style="margin-top:10px;display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--ink3)">Statement closes</span><span style="font-family:'Geist Mono',ui-monospace,monospace">Sep 23</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--ink3)">Due date</span><span style="font-family:'Geist Mono',ui-monospace,monospace;color:var(--warn)">Oct 3 · in 15d</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--ink3)">Minimum</span><span style="font-family:'Geist Mono',ui-monospace,monospace">$10.00</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:11.5px"><span style="color:var(--ink3)">Interest if carried</span><span style="font-family:'Geist Mono',ui-monospace,monospace;color:var(--bad)">$36.19 / mo</span></div>
+        </div>
+        <div style="margin-top:auto;padding-top:14px;display:flex;gap:8px">
+          <button type="button" style="flex:1;padding:9px;border-radius:8px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Pay in full</button>
+          <button type="button" style="padding:9px 12px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--ink2);font-family:inherit;font-size:12px;cursor:pointer">Schedule</button>
+        </div>
+      </div>
+
+      <div style="padding:20px 22px">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">This cycle</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:26px;font-weight:700;letter-spacing:-0.03em">$1,612.44</div>
+        <div style="margin-top:4px;font-size:11px;color:var(--ink3)">across 41 transactions · 22 days</div>
+        <div style="margin-top:14px;display:flex;align-items:flex-end;gap:3px;height:56px">
+          <sc-for list="{{ cycleBars }}" as="b" hint-placeholder-count="22">
+            <div style="flex:1;border-radius:1px;background:{{ b.color }};height:{{ b.h }}"></div>
+          </sc-for>
+        </div>
+        <div style="margin-top:6px;display:flex;justify-content:space-between;font:600 9.5px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink3)"><span>AUG 24</span><span>SEP 18</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:14px">
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+          <span style="font-size:13px;font-weight:600">Where it went</span>
+          <span style="margin-left:auto;font-size:11px;color:var(--ink3)">this cycle</span>
+        </div>
+        <sc-for list="{{ acctCats }}" as="c" hint-placeholder-count="6">
+          <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px">
+            <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ c.tint }};color:{{ c.color }}"><svg width="13" height="13"><use href="{{ c.icon }}"></use></svg></div>
+            <span style="font-size:12.5px;font-weight:500;width:104px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.label }}</span>
+            <div style="flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:3px;width:{{ c.w }};background:{{ c.color }}"></div></div>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;width:74px;text-align:right">{{ c.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+          <svg width="14" height="14" style="color:#6366F1"><use href="#s-repeat"></use></svg>
+          <span style="font-size:13px;font-weight:600">Recurring on this card</span>
+          <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2)">$186.16 / mo</span>
+        </div>
+        <sc-for list="{{ acctRecurring }}" as="r" hint-placeholder-count="4">
+          <div style="padding:10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px">
+            <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ r.tint }};color:{{ r.color }}"><svg width="13" height="13"><use href="{{ r.icon }}"></use></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.name }}</div>
+              <div style="font-size:10.5px;color:var(--ink3);margin-top:1px">{{ r.cadence }}</div>
+            </div>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600">{{ r.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Transactions</span>
+        <div style="margin-left:auto;display:flex;align-items:center;gap:7px;padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);min-width:190px">
+          <svg width="13" height="13" style="color:var(--ink3);flex:none"><use href="#s-search"></use></svg>
+          <input type="text" placeholder="Filter this account…" style="flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-family:inherit;font-size:11.5px">
+        </div>
+      </div>
+      <sc-for list="{{ acctTx }}" as="t" hint-placeholder-count="10">
+        <div style="padding:10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3);width:44px;flex:none">{{ t.date }}</span>
+          <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ t.tint }};color:{{ t.color }}"><svg width="13" height="13"><use href="{{ t.icon }}"></use></svg></div>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.desc }}</div>
+          </div>
+          <span style="font-size:10.5px;padding:3px 7px;border-radius:5px;flex:none;background:{{ t.tint }};color:{{ t.color }}">{{ t.cat }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12.5px;font-weight:600;width:84px;text-align:right;color:{{ t.amtColor }}">{{ t.amount }}</span>
+        </div>
+      </sc-for>
+      <div style="margin-top:auto;padding:11px 18px;display:flex;align-items:center;justify-content:center">
+        <button type="button" onClick="{{ navTx }}" style="font-size:11.5px;font-family:inherit;border:0;background:transparent;color:var(--em);cursor:pointer">See all 41 transactions this cycle</button>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMonth }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr))">
+      <div style="padding:18px 20px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Income</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap;color:var(--em)">$9,240.00</div>
+        <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">2 payrolls · 1 dividend</div>
+      </div>
+      <div style="padding:18px 20px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Spend</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$6,118.42</div>
+        <div style="margin-top:4px;font-size:10.5px;color:var(--warn)">+3.0% vs August</div>
+      </div>
+      <div style="padding:18px 20px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Net</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap;color:var(--em)">+$3,121.58</div>
+        <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">saved 33.8% of income</div>
+      </div>
+      <div style="padding:18px 20px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Fixed costs</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$3,247.12</div>
+        <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">53% of all spend</div>
+      </div>
+      <div style="padding:18px 20px">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Discretionary</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$2,871.30</div>
+        <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">$95.71 / day</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Daily flow — September</span>
+        <span style="margin-left:auto;display:flex;align-items:center;gap:12px">
+          <span style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--em)"></span>In</span>
+          <span style="display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--ink2)"><span style="width:8px;height:8px;border-radius:2px;background:var(--ink3)"></span>Out</span>
+        </span>
+      </div>
+      <div style="padding:18px;display:flex;align-items:center;gap:2px;height:190px">
+        <sc-for list="{{ daily }}" as="d" hint-placeholder-count="30">
+          <div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:center;min-width:0">
+            <div style="height:50%;display:flex;align-items:flex-end"><div style="width:100%;border-radius:1px 1px 0 0;background:var(--em);height:{{ d.up }}"></div></div>
+            <div style="height:1px;background:var(--line)"></div>
+            <div style="height:50%"><div style="width:100%;border-radius:0 0 1px 1px;background:{{ d.outColor }};height:{{ d.down }}"></div></div>
+          </div>
+        </sc-for>
+      </div>
+      <div style="padding:0 18px 14px;display:flex;justify-content:space-between;font:600 9.5px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink3)"><span>SEP 1</span><span>SEP 10</span><span>SEP 20</span><span>SEP 30</span></div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Spend by account</span>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px">
+          <sc-for list="{{ byAccount }}" as="b" hint-placeholder-count="4">
+            <div style="width:{{ b.w }};background:{{ b.color }}"></div>
+          </sc-for>
+        </div>
+        <sc-for list="{{ byAccount }}" as="b" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="width:9px;height:9px;border-radius:2px;flex:none;background:{{ b.color }}"></span>
+            <span style="flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ b.name }}</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink3);width:38px;text-align:right">{{ b.pct }}</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;width:76px;text-align:right">{{ b.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Categories</span>
+        <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">vs 3-mo avg</span>
+      </div>
+      <sc-for list="{{ monthCats }}" as="c" hint-placeholder-count="8">
+        <div style="padding:10px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px">
+          <div style="width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ c.tint }};color:{{ c.color }}"><svg width="12" height="12"><use href="{{ c.icon }}"></use></svg></div>
+          <span style="flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.label }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;width:52px;text-align:right;color:{{ c.deltaColor }}">{{ c.delta }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;width:70px;text-align:right">{{ c.amount }}</span>
+        </div>
+      </sc-for>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <svg width="14" height="14" style="color:var(--em)"><use href="#s-cash"></use></svg>
+        <span style="font-size:13px;font-weight:600">Income sources</span>
+      </div>
+      <sc-for list="{{ incomeSrc }}" as="i" hint-placeholder-count="4">
+        <div style="padding:12px 18px;border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px">
+            <span style="font-size:12.5px;font-weight:600">{{ i.name }}</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600;color:var(--em)">{{ i.amount }}</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px">
+            <div style="flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:2px;width:{{ i.w }};background:var(--em)"></div></div>
+            <span style="font-size:10.5px;color:var(--ink3);white-space:nowrap">{{ i.note }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <div style="padding:12px 18px;background:var(--panel2);display:flex;align-items:center;gap:9px">
+        <svg width="13" height="13" style="color:var(--ink3)"><use href="#s-check"></use></svg>
+        <span style="font-size:11px;color:var(--ink2)">All expected income arrived this month</span>
+      </div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--em);background:var(--panel);overflow:hidden;position:relative">
+      <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+      <div style="position:relative;display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <svg width="14" height="14" style="color:var(--em)"><use href="#s-spark"></use></svg>
+        <span style="font-size:13px;font-weight:600">Monthly read</span>
+      </div>
+      <div style="position:relative;padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:12.5px;line-height:1.6;color:var(--ink2)">A solid month. You saved <strong style="color:var(--ink);font-family:'Geist Mono',ui-monospace,monospace">$3,121</strong> — your second best of the year — despite groceries running hot. The overage is concentrated in one week, not a new baseline.</p>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ monthNotes }}" as="n" hint-placeholder-count="3">
+            <div style="display:flex;gap:9px;align-items:flex-start">
+              <div style="width:18px;height:18px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ n.tint }};color:{{ n.color }};margin-top:1px"><svg width="11" height="11"><use href="{{ n.icon }}"></use></svg></div>
+              <span style="font-size:12px;line-height:1.5;color:var(--ink2)">{{ n.text }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <button type="button" onClick="{{ toggleDock }}" style="display:flex;align-items:center;justify-content:center;gap:7px;padding:9px;border-radius:8px;border:1px solid var(--em);background:var(--emdim);color:var(--em);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Ask about September<svg width="13" height="13"><use href="#s-aright"></use></svg></button>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isTx }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:260px;display:flex;align-items:center;gap:9px;padding:10px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel)">
+      <svg width="14" height="14" style="color:var(--ink3);flex:none"><use href="#s-search"></use></svg>
+      <input type="text" placeholder="Search merchant, note, amount — or ask &quot;costco over $100&quot;" style="flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-family:inherit;font-size:12.5px">
+      <span style="font:600 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.1em;padding:4px 6px;border-radius:5px;background:var(--emdim);color:var(--em);flex:none">AI</span>
+    </div>
+    <sc-for list="{{ txFilters }}" as="f" hint-placeholder-count="4">
+      <button type="button" style="display:flex;align-items:center;gap:7px;padding:10px 12px;border-radius:9px;font-family:inherit;font-size:12px;cursor:pointer;background:{{ f.bg }};border:1px solid {{ f.border }};color:{{ f.fg }}">{{ f.label }}<svg width="12" height="12"><use href="#s-cdown"></use></svg></button>
+    </sc-for>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow-x:auto">
+    <div style="min-width:820px;display:grid;grid-template-columns:62px minmax(220px,1fr) 150px 132px 92px 108px;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel2);font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">
+      <div>Date</div><div>Description</div><div>Category</div><div>Account</div><div>Flags</div><div style="text-align:right">Amount</div>
+    </div>
+    <sc-for list="{{ txGroups }}" as="grp" hint-placeholder-count="3">
+      <div>
+        <div style="min-width:820px;display:flex;align-items:center;gap:10px;padding:8px 18px;background:var(--panel2);border-bottom:1px solid var(--line)">
+          <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)">{{ grp.day }}</span>
+          <div style="flex:1;height:1px;background:var(--line)"></div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">{{ grp.total }}</span>
+        </div>
+        <sc-for list="{{ grp.rows }}" as="t" hint-placeholder-count="4">
+          <div style="min-width:820px;display:grid;grid-template-columns:62px minmax(220px,1fr) 150px 132px 92px 108px;gap:12px;padding:11px 18px;align-items:center;border-bottom:1px solid var(--line)">
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">{{ t.time }}</span>
+            <div style="display:flex;align-items:center;gap:10px;min-width:0">
+              <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ t.tint }};color:{{ t.color }}"><svg width="13" height="13"><use href="{{ t.icon }}"></use></svg></div>
+              <span style="font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.desc }}</span>
+            </div>
+            <div><span style="font-size:10.5px;padding:3px 8px;border-radius:5px;background:{{ t.tint }};color:{{ t.color }}">{{ t.cat }}</span></div>
+            <span style="font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ t.account }}</span>
+            <div style="display:flex;gap:5px">
+              <sc-for list="{{ t.flags }}" as="fl" hint-placeholder-count="1">
+                <span title="{{ fl.title }}" style="width:20px;height:20px;border-radius:5px;display:flex;align-items:center;justify-content:center;background:{{ fl.tint }};color:{{ fl.color }}"><svg width="11" height="11"><use href="{{ fl.icon }}"></use></svg></span>
+              </sc-for>
+            </div>
+            <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;color:{{ t.amtColor }}">{{ t.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isGoals }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Budgeted</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$2,420</div>
+      <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">across 7 categories</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Spent</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$1,884.12</div>
+      <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">78% spent, 60% through the month</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">On track</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap;color:var(--em)">5 of 7</div>
+      <div style="margin-top:4px;font-size:10.5px;color:var(--ink3)">1 over · 1 at risk</div>
+    </div>
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);padding:16px 18px">
+      <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Streak</div>
+      <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-size:clamp(17px,1.5vw,23px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">4 months</div>
+      <div style="margin-top:4px;font-size:10.5px;color:var(--em)">dining under cap since June</div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Category caps</span>
+        <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">projection assumes your current daily pace</span>
+      </div>
+      <sc-for list="{{ goalRows }}" as="g" hint-placeholder-count="7">
+        <div style="padding:14px 18px;border-bottom:1px solid var(--line)">
+          <div style="display:flex;align-items:center;gap:11px">
+            <div style="width:28px;height:28px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ g.tint }};color:{{ g.color }}"><svg width="15" height="15"><use href="{{ g.icon }}"></use></svg></div>
+            <div style="min-width:0">
+              <div style="font-size:13px;font-weight:600">{{ g.label }}</div>
+              <div style="font-size:10.5px;color:var(--ink3);margin-top:2px">{{ g.note }}</div>
+            </div>
+            <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+              <span style="font-size:10.5px;padding:4px 8px;border-radius:5px;background:{{ g.statusTint }};color:{{ g.statusColor }};white-space:nowrap">{{ g.status }}</span>
+              <div style="display:flex;align-items:center;gap:6px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel2)">
+                <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600">{{ g.cap }}</span>
+                <svg width="11" height="11" style="color:var(--ink3)"><use href="#s-pencil"></use></svg>
+              </div>
+            </div>
+          </div>
+          <div style="margin-top:11px;position:relative;height:8px;border-radius:4px;background:var(--line);overflow:visible">
+            <div style="position:absolute;inset:0;border-radius:4px;overflow:hidden"><div style="height:100%;width:{{ g.barW }};background:{{ g.barColor }}"></div></div>
+            <div style="position:absolute;top:0;bottom:0;left:{{ g.projW }};width:2px;background:var(--ink);opacity:.55"></div>
+          </div>
+          <div style="margin-top:7px;display:flex;align-items:center;gap:14px;font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">
+            <span>spent {{ g.spent }}</span>
+            <span>projected {{ g.projected }}</span>
+            <span style="margin-left:auto;color:{{ g.barColor }}">{{ g.remaining }}</span>
+          </div>
+        </div>
+      </sc-for>
+      <button type="button" style="width:100%;padding:14px;border:0;background:transparent;color:var(--em);font-family:inherit;font-size:12px;cursor:pointer">+ Add a category cap</button>
+    </div>
+
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div style="border-radius:12px;border:1px solid var(--em);background:var(--panel);overflow:hidden;position:relative">
+        <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+        <div style="position:relative;display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+          <svg width="14" height="14" style="color:var(--em)"><use href="#s-spark"></use></svg>
+          <span style="font-size:13px;font-weight:600">Suggested adjustments</span>
+        </div>
+        <div style="position:relative">
+          <sc-for list="{{ goalSuggestions }}" as="g" hint-placeholder-count="3">
+            <div style="padding:14px 18px;border-bottom:1px solid var(--line)">
+              <div style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-size:12.5px;font-weight:600">{{ g.title }}</span>
+                <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;color:var(--em);white-space:nowrap">{{ g.change }}</span>
+              </div>
+              <p style="margin:6px 0 0;font-size:11.5px;line-height:1.5;color:var(--ink2)">{{ g.body }}</p>
+              <div style="display:flex;gap:7px;margin-top:10px">
+                <button type="button" style="padding:6px 11px;border-radius:7px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">Apply</button>
+                <button type="button" style="padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-family:inherit;font-size:11.5px;cursor:pointer">Dismiss</button>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+        <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+          <span style="font-size:13px;font-weight:600">Pattern watch</span>
+        </div>
+        <sc-for list="{{ patterns }}" as="p" hint-placeholder-count="3">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--line);display:flex;gap:11px;align-items:flex-start">
+            <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ p.tint }};color:{{ p.color }}"><svg width="13" height="13"><use href="{{ p.icon }}"></use></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:600;line-height:1.4">{{ p.title }}</div>
+              <div style="font-size:11.5px;color:var(--ink3);margin-top:3px;line-height:1.45">{{ p.body }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isImport }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px">
+    <div style="border-radius:12px;border:1px dashed var(--line2);background:var(--panel);padding:26px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:11px">
+      <div style="width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:var(--emdim);color:var(--em)"><svg width="21" height="21"><use href="#s-upload"></use></svg></div>
+      <div style="font-size:13.5px;font-weight:600">Drop a statement</div>
+      <div style="font-size:11.5px;color:var(--ink3);line-height:1.5">PDF, CSV or XLSX from any Canadian bank.<br>Chequing, savings or credit card.</div>
+      <button type="button" style="margin-top:4px;padding:9px 16px;border-radius:8px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer">Choose file</button>
+      <div style="display:flex;align-items:center;gap:6px;margin-top:2px;font-size:10.5px;color:var(--ink3)"><svg width="11" height="11"><use href="#s-lock"></use></svg>Parsed locally, stored in your Supabase</div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">cibc-dividend-2026-09.pdf</span>
+        <span style="font-size:10.5px;padding:3px 8px;border-radius:5px;background:var(--emdim);color:var(--em)">Parsed</span>
+        <span style="margin-left:auto;font-size:11px;color:var(--ink3)">4.2s · 63 rows</span>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">
+        <div style="padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Detected account</div>
+          <div style="margin-top:7px;font-size:12.5px;font-weight:600">CIBC Dividend Platinum</div>
+          <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3);margin-top:2px">•••• 5540 · credit card</div>
+        </div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Period</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600">Aug 13 — Sep 12</div>
+        </div>
+        <div style="padding:14px 18px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Auto-categorized</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600;color:var(--em)">60 of 63</div>
+        </div>
+        <div style="padding:14px 18px;border-bottom:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Duplicates skipped</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600">2</div>
+        </div>
+      </div>
+      <div style="padding:13px 18px;display:flex;align-items:center;gap:11px">
+        <svg width="14" height="14" style="color:var(--warn);flex:none"><use href="#s-alert"></use></svg>
+        <span style="font-size:12px;color:var(--ink2)">3 rows scored below 80% confidence — confirm them before saving.</span>
+        <button type="button" style="margin-left:auto;padding:8px 14px;border-radius:8px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap">Save 63 to Supabase</button>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow-x:auto">
+    <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+      <span style="font-size:13px;font-weight:600">Review queue</span>
+      <span style="font-size:11px;color:var(--ink3)">· lowest confidence first</span>
+      <button type="button" style="margin-left:auto;font-size:11.5px;font-family:inherit;border:0;background:transparent;color:var(--em);cursor:pointer">Accept all suggestions</button>
+    </div>
+    <div style="min-width:860px;display:grid;grid-template-columns:62px minmax(200px,1fr) 108px 176px 96px 132px;gap:12px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel2);font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">
+      <div>Date</div><div>Raw description</div><div style="text-align:right">Amount</div><div>Suggested category</div><div>Confidence</div><div style="text-align:center">Confirm</div>
+    </div>
+    <sc-for list="{{ reviewRows }}" as="r" hint-placeholder-count="5">
+      <div style="min-width:860px;display:grid;grid-template-columns:62px minmax(200px,1fr) 108px 176px 96px 132px;gap:12px;padding:12px 18px;align-items:center;border-bottom:1px solid var(--line);background:{{ r.rowBg }}">
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">{{ r.date }}</span>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink2)">{{ r.raw }}</span>
+        <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600">{{ r.amount }}</span>
+        <div style="display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;border:1px solid var(--line);background:var(--panel2)">
+          <div style="width:18px;height:18px;border-radius:5px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ r.tint }};color:{{ r.color }}"><svg width="11" height="11"><use href="{{ r.icon }}"></use></svg></div>
+          <span style="flex:1;min-width:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ r.cat }}</span>
+          <svg width="11" height="11" style="color:var(--ink3);flex:none"><use href="#s-cdown"></use></svg>
+        </div>
+        <div style="display:flex;align-items:center;gap:7px">
+          <div style="flex:1;height:4px;border-radius:2px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:2px;width:{{ r.conf }};background:{{ r.confColor }}"></div></div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:{{ r.confColor }}">{{ r.conf }}</span>
+        </div>
+        <div style="display:flex;justify-content:center;gap:7px">
+          <button type="button" style="padding:5px 12px;border-radius:7px;border:0;background:{{ r.okBg }};color:{{ r.okFg }};font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer">{{ r.okLabel }}</button>
+          <button type="button" style="padding:5px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer;display:flex"><svg width="13" height="13"><use href="#s-x"></use></svg></button>
+        </div>
+      </div>
+    </sc-for>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+      <span style="font-size:13px;font-weight:600">Recent imports</span>
+    </div>
+    <sc-for list="{{ imports }}" as="i" hint-placeholder-count="4">
+      <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">
+        <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:var(--panel2);color:var(--ink3)"><svg width="13" height="13"><use href="#s-file"></use></svg></div>
+        <span style="flex:1;min-width:0;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.file }}</span>
+        <span style="font-size:11.5px;color:var(--ink2);width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.account }}</span>
+        <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink3);width:80px;text-align:right">{{ i.rows }}</span>
+        <span style="font-size:10.5px;padding:3px 8px;border-radius:5px;width:70px;text-align:center;background:{{ i.tint }};color:{{ i.color }}">{{ i.status }}</span>
+        <span style="font-size:11px;color:var(--ink3);width:80px;text-align:right">{{ i.when }}</span>
+      </div>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isChanakya }}">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,284px);min-height:calc(100vh - 58px)">
+  <div style="min-width:0;display:flex;flex-direction:column;border-right:1px solid var(--line)">
+    <div style="min-width:0;flex:1;padding:28px 32px;display:flex;flex-direction:column;gap:22px;max-width:860px;width:100%;margin:0 auto;box-sizing:border-box">
+      <div style="display:flex;align-items:center;gap:11px">
+        <div style="width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:var(--emdim);color:var(--em)"><svg width="16" height="16"><use href="#s-spark"></use></svg></div>
+        <div>
+          <div style="font-size:14px;font-weight:600">Chanakya</div>
+          <div style="font-size:11px;color:var(--ink3);margin-top:2px">grounded in 412 transactions across 7 accounts · Sep 2025 – Sep 2026</div>
+        </div>
+      </div>
+
+      <div style="align-self:flex-end;max-width:70%;padding:11px 14px;border-radius:12px 12px 4px 12px;background:var(--panel);border:1px solid var(--line);font-size:13px;line-height:1.55">If I keep spending like this, can I put $20,000 down on a car in March?</div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <p style="margin:0;font-size:13.5px;line-height:1.65;color:var(--ink)">Yes, but it's tighter than it looks. At your current net save rate of <strong style="font-family:'Geist Mono',ui-monospace,monospace">$2,840/mo</strong> you reach $20,000 in cash by <strong>March 14</strong> — nine days before you'd need it. Two things eat the margin: the December holiday bump (you've spent ~$1,900 above baseline each of the last three Decembers) and the annual insurance renewal in February.</p>
+
+        <div style="min-width:0;border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+          <div style="display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:1px solid var(--line)">
+            <span style="font-size:12px;font-weight:600">Projected cash, Oct → Apr</span>
+            <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">target $20,000</span>
+          </div>
+          <div style="min-width:0;padding:18px 16px 12px;display:flex;align-items:flex-end;gap:6px;height:170px">
+            <sc-for list="{{ projection }}" as="p" hint-placeholder-count="7">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0;height:100%;justify-content:flex-end">
+                <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:{{ p.labelColor }}">{{ p.value }}</span>
+                <div style="width:100%;border-radius:3px 3px 0 0;background:{{ p.color }};height:{{ p.h }}"></div>
+                <span style="font:600 10px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink3)">{{ p.label }}</span>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+
+        <p style="margin:0;font-size:13.5px;line-height:1.65;color:var(--ink)">Two levers would buy you three weeks of slack:</p>
+        <div style="display:flex;flex-direction:column;gap:9px">
+          <sc-for list="{{ levers }}" as="l" hint-placeholder-count="2">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px 15px;border-radius:10px;border:1px solid var(--line);background:var(--panel)">
+              <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ l.tint }};color:{{ l.color }}"><svg width="13" height="13"><use href="{{ l.icon }}"></use></svg></div>
+              <span style="flex:1;min-width:0;font-size:12.5px;line-height:1.5;color:var(--ink2)">{{ l.text }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600;color:var(--em);white-space:nowrap">{{ l.gain }}</span>
+            </div>
+          </sc-for>
+        </div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin-top:2px">
+          <span style="font-size:10.5px;padding:5px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink3)">based on 13 months of history</span>
+          <span style="font-size:10.5px;padding:5px 9px;border-radius:6px;background:var(--panel);border:1px solid var(--line);color:var(--ink3)">excludes investment accounts</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="min-width:0;position:sticky;bottom:0;padding:16px 32px 22px;background:var(--bg);border-top:1px solid var(--line)">
+      <div style="max-width:860px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:12px 15px;border-radius:11px;border:1px solid var(--line2);background:var(--panel)">
+        <svg width="15" height="15" style="color:var(--em);flex:none"><use href="#s-spark"></use></svg>
+        <input type="text" placeholder="Ask anything about your accounts, spending or plans…" style="flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-family:inherit;font-size:13px">
+        <button type="button" style="width:28px;height:28px;border-radius:8px;border:0;background:var(--em);color:#04140E;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><svg width="15" height="15"><use href="#s-aup"></use></svg></button>
+      </div>
+    </div>
+  </div>
+
+  <div style="min-width:0;display:flex;flex-direction:column;background:var(--panel)">
+    <div style="padding:14px 16px;border-bottom:1px solid var(--line);font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Starting points</div>
+    <sc-for list="{{ starters }}" as="s" hint-placeholder-count="6">
+      <button type="button" style="text-align:left;padding:13px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink2);font-family:inherit;font-size:12px;line-height:1.45;cursor:pointer">{{ s.text }}</button>
+    </sc-for>
+    <div style="padding:14px 16px;border-bottom:1px solid var(--line);border-top:1px solid var(--line);font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);margin-top:10px">Recent threads</div>
+    <sc-for list="{{ threads }}" as="t" hint-placeholder-count="4">
+      <button type="button" style="text-align:left;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:transparent;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;gap:3px">
+        <span style="font-size:12px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%">{{ t.title }}</span>
+        <span style="font-size:10.5px;color:var(--ink3)">{{ t.when }}</span>
+      </button>
+    </sc-for>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isMobile }}">
+<div style="padding:28px 24px;display:flex;gap:22px;flex-wrap:wrap;justify-content:center;align-items:flex-start">
+
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+    <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Overview</span>
+    <div style="width:330px;border-radius:32px;border:1px solid var(--line2);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;font:600 11px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink2)"><span>9:41</span><span>●●●  ⌁</span></div>
+      <div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:12px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <div style="width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#04140E;background:linear-gradient(135deg,#34d399,#059669)">B</div>
+          <div style="font-size:12px;color:var(--ink3)">Good morning, Bhavik</div>
+        </div>
+        <div>
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Net worth</div>
+          <div style="margin-top:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:32px;font-weight:700;letter-spacing:-0.04em">$125,970</div>
+          <div style="margin-top:4px;font-size:11.5px;color:var(--em)">+$4,962 this month</div>
+        </div>
+        <div style="padding:12px 14px;border-radius:11px;border:1px solid var(--warn);background:rgba(245,158,11,.08);display:flex;align-items:center;gap:10px">
+          <svg width="15" height="15" style="color:var(--warn);flex:none"><use href="#s-clock"></use></svg>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:12px;font-weight:600">Visa Infinite due in 9 days</div>
+            <div style="font-size:10.5px;color:var(--ink3);margin-top:2px">Sep 28 · min $10.00</div>
+          </div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:600">$1,035</span>
+        </div>
+        <sc-for list="{{ mobileAccounts }}" as="a" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:11px;padding:11px 13px;border-radius:11px;border:1px solid var(--line);background:var(--panel2)">
+            <div style="width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ a.tint }};color:{{ a.color }}"><svg width="14" height="14"><use href="{{ a.icon }}"></use></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.name }}</div>
+              <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:var(--ink3);margin-top:1px">{{ a.mask }}</div>
+            </div>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;font-weight:600;color:{{ a.balColor }}">{{ a.balance }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:9px 0 16px">
+        <sc-for list="{{ mobileTabs }}" as="t" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:{{ t.color }}">
+            <svg width="18" height="18"><use href="{{ t.icon }}"></use></svg>
+            <span style="font-size:9.5px;font-weight:500">{{ t.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+    <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Card detail</span>
+    <div style="width:330px;border-radius:32px;border:1px solid var(--line2);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;font:600 11px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink2)"><span>9:41</span><span>●●●  ⌁</span></div>
+      <div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:13px">
+        <div style="display:flex;align-items:center;gap:10px">
+          <svg width="15" height="15" style="color:var(--ink3)"><use href="#s-cleft"></use></svg>
+          <span style="font-size:13px;font-weight:600">Amex Cobalt</span>
+          <span style="margin-left:auto;font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">•••• 3007</span>
+        </div>
+        <div style="padding:16px;border-radius:13px;background:var(--panel2);border:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Balance</div>
+          <div style="margin-top:8px;font-family:'Geist Mono',ui-monospace,monospace;font-size:28px;font-weight:700;letter-spacing:-0.04em;color:var(--bad)">−$2,184.32</div>
+          <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:11px;color:var(--ink3)"><span>27% of $8,000</span><span style="color:var(--warn)">due Oct 3</span></div>
+          <div style="height:6px;border-radius:3px;margin-top:6px;background:var(--line);overflow:hidden"><div style="height:100%;width:27%;background:var(--warn)"></div></div>
+        </div>
+        <button type="button" style="padding:11px;border-radius:10px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:12.5px;font-weight:600;cursor:pointer">Pay $2,184.32</button>
+        <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-top:2px">This cycle</div>
+        <sc-for list="{{ mobileCats }}" as="c" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px">
+            <div style="width:24px;height:24px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ c.tint }};color:{{ c.color }}"><svg width="13" height="13"><use href="{{ c.icon }}"></use></svg></div>
+            <span style="font-size:11.5px;width:80px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ c.label }}</span>
+            <div style="flex:1;height:5px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;width:{{ c.w }};background:{{ c.color }}"></div></div>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;width:60px;text-align:right">{{ c.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:9px 0 16px">
+        <sc-for list="{{ mobileTabs }}" as="t" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:{{ t.color }}">
+            <svg width="18" height="18"><use href="{{ t.icon }}"></use></svg>
+            <span style="font-size:9.5px;font-weight:500">{{ t.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px;align-items:center">
+    <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3)">Chanakya</span>
+    <div style="width:330px;border-radius:32px;border:1px solid var(--line2);background:var(--panel);overflow:hidden;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 22px 6px;font:600 11px/1 'Geist Mono',ui-monospace,monospace;color:var(--ink2)"><span>9:41</span><span>●●●  ⌁</span></div>
+      <div style="padding:14px 18px 18px;display:flex;flex-direction:column;gap:13px">
+        <div style="display:flex;align-items:center;gap:9px">
+          <div style="width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--emdim);color:var(--em)"><svg width="14" height="14"><use href="#s-spark"></use></svg></div>
+          <span style="font-size:13px;font-weight:600">Chanakya</span>
+          <span style="margin-left:auto;width:6px;height:6px;border-radius:50%;background:var(--em);animation:mfpulse 2.4s ease-in-out infinite"></span>
+        </div>
+        <div style="align-self:flex-end;max-width:80%;padding:10px 12px;border-radius:12px 12px 4px 12px;background:var(--panel2);border:1px solid var(--line);font-size:12px;line-height:1.5">Can I afford dinner out tonight?</div>
+        <div style="font-size:12.5px;line-height:1.6">Yes — you're $109 under the dining cap with 12 days left, and nothing is due until Sep 28.</div>
+        <div style="padding:13px;border-radius:11px;border:1px solid var(--line);background:var(--panel2)">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--ink3)"><span>Food &amp; Dining</span><span style="font-family:'Geist Mono',ui-monospace,monospace">$241 / $350</span></div>
+          <div style="height:6px;border-radius:3px;margin-top:8px;background:var(--line);overflow:hidden"><div style="height:100%;width:69%;background:var(--em)"></div></div>
+          <div style="margin-top:8px;font-size:10.5px;color:var(--ink3)">Typical dinner out for you: $58</div>
+        </div>
+        <sc-for list="{{ mobileChips }}" as="c" hint-placeholder-count="2">
+          <div style="padding:9px 11px;border-radius:9px;border:1px solid var(--line);color:var(--ink2);font-size:11.5px">{{ c.text }}</div>
+        </sc-for>
+        <div style="margin-top:2px;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)">
+          <svg width="14" height="14" style="color:var(--em);flex:none"><use href="#s-spark"></use></svg>
+          <span style="flex:1;font-size:11.5px;color:var(--ink3)">Ask about your money…</span>
+          <span style="width:24px;height:24px;border-radius:7px;background:var(--em);color:#04140E;display:flex;align-items:center;justify-content:center"><svg width="13" height="13"><use href="#s-aup"></use></svg></span>
+        </div>
+      </div>
+      <div style="margin-top:auto;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);padding:9px 0 16px">
+        <sc-for list="{{ mobileTabsChat }}" as="t" hint-placeholder-count="4">
+          <div style="display:flex;flex-direction:column;align-items:center;gap:5px;color:{{ t.color }}">
+            <svg width="18" height="18"><use href="{{ t.icon }}"></use></svg>
+            <span style="font-size:9.5px;font-weight:500">{{ t.label }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+  </div>
+
+</div>
+</sc-if>
+
+<sc-if value="{{ isPortfolio }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);position:relative;overflow:hidden">
+    <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+    <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))">
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Market value</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(24px,2.6vw,36px);font-weight:700;letter-spacing:-0.04em;line-height:1;white-space:nowrap">$105,148.65</div>
+        <div style="margin-top:9px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--em)"><svg width="13" height="13"><use href="#s-upright"></use></svg>$20,994.95 · +24.9% all time</div>
+      </div>
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Book cost</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$84,153.70</div>
+        <div style="margin-top:5px;font-size:11px;color:var(--ink3)">14 positions · 2 accounts</div>
+      </div>
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Today</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap;color:var(--bad)">−$412.18</div>
+        <div style="margin-top:5px;font-size:11px;color:var(--ink3)">−0.39% · NVDA and SHOP dragging</div>
+      </div>
+      <div style="padding:20px 22px">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Annual income</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(17px,1.55vw,24px);font-weight:600;letter-spacing:-0.03em;white-space:nowrap">$2,184.40</div>
+        <div style="margin-top:5px;font-size:11px;color:var(--ink3)">2.60% yield on cost</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Allocation</span>
+        <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">by asset class</span>
+      </div>
+      <div style="padding:18px;display:flex;flex-direction:column;gap:14px">
+        <div style="display:flex;height:12px;border-radius:6px;overflow:hidden;gap:2px">
+          <sc-for list="{{ allocation }}" as="a" hint-placeholder-count="5">
+            <div style="width:{{ a.w }};background:{{ a.color }}"></div>
+          </sc-for>
+        </div>
+        <sc-for list="{{ allocation }}" as="a" hint-placeholder-count="5">
+          <div style="display:flex;align-items:center;gap:10px">
+            <span style="width:9px;height:9px;border-radius:2px;flex:none;background:{{ a.color }}"></span>
+            <span style="flex:1;min-width:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ a.label }}</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink3);width:38px;text-align:right;flex:none">{{ a.pct }}</span>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;width:80px;text-align:right;flex:none">{{ a.amount }}</span>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:14px 18px;border-bottom:1px solid var(--line)">
+        <span style="font-size:13px;font-weight:600">Movers today</span>
+        <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">delayed 15 min</span>
+      </div>
+      <sc-for list="{{ movers }}" as="m" hint-placeholder-count="5">
+        <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:700;width:52px;flex:none">{{ m.ticker }}</span>
+          <div style="flex:1;min-width:0;display:flex;justify-content:{{ m.justify }}">
+            <div style="height:6px;border-radius:3px;width:{{ m.w }};background:{{ m.color }}"></div>
+          </div>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600;width:62px;text-align:right;flex:none;color:{{ m.color }}">{{ m.change }}</span>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;width:78px;text-align:right;flex:none;color:var(--ink2)">{{ m.value }}</span>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+      <span style="font-size:13px;font-weight:600">Holdings</span>
+      <div style="display:flex;align-items:center;gap:2px;padding:3px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)">
+        <sc-for list="{{ holdingTabs }}" as="t" hint-placeholder-count="4">
+          <span style="padding:5px 10px;border-radius:6px;font-size:11.5px;font-weight:500;background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</span>
+        </sc-for>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <span style="font-size:10.5px;color:var(--ink3)">prices refreshed 9:41 AM</span>
+        <button type="button" style="padding:7px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:flex"><svg width="13" height="13"><use href="#s-refresh"></use></svg></button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <div style="min-width:940px">
+        <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 74px 90px 90px 100px 122px 120px 84px;gap:10px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--panel2);font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--ink3)">
+          <div>Symbol</div><div>Name</div><div style="text-align:right">Qty</div><div style="text-align:right">Buy</div><div style="text-align:right">Last</div><div style="text-align:right">Value</div><div style="text-align:right">P / L</div><div>Account</div><div style="text-align:center">Research</div>
+        </div>
+        <sc-for list="{{ holdingGroups }}" as="grp" hint-placeholder-count="3">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px 18px;background:var(--panel2);border-bottom:1px solid var(--line)">
+              <span style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)">{{ grp.label }}</span>
+              <div style="flex:1;height:1px;background:var(--line)"></div>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3)">{{ grp.total }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:{{ grp.plColor }}">{{ grp.pl }}</span>
+            </div>
+            <sc-for list="{{ grp.rows }}" as="h" hint-placeholder-count="4">
+              <div style="display:grid;grid-template-columns:96px minmax(0,1fr) 74px 90px 90px 100px 122px 120px 84px;gap:10px;padding:11px 18px;align-items:center;border-bottom:1px solid var(--line)">
+                <button type="button" onClick="{{ h.open }}" style="text-align:left;border:0;background:transparent;padding:0;cursor:pointer;font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:700;color:var(--ink)">{{ h.ticker }}</button>
+                <span style="font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.name }}</span>
+                <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2)">{{ h.qty }}</span>
+                <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2)">{{ h.buy }}</span>
+                <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600">{{ h.last }}</span>
+                <span style="text-align:right;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600">{{ h.value }}</span>
+                <div style="text-align:right">
+                  <div style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600;color:{{ h.plColor }}">{{ h.pl }}</div>
+                  <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:{{ h.plColor }};margin-top:1px">{{ h.plPct }}</div>
+                </div>
+                <span style="font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ h.account }}</span>
+                <div style="display:flex;justify-content:center">
+                  <button type="button" onClick="{{ h.open }}" style="display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:6px;font-family:inherit;font-size:10.5px;font-weight:600;cursor:pointer;white-space:nowrap;background:{{ h.resBg }};border:1px solid {{ h.resBorder }};color:{{ h.resFg }}">{{ h.resLabel }}</button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+    <div style="padding:11px 18px;display:flex;align-items:center;gap:9px;background:var(--panel2)">
+      <svg width="13" height="13" style="color:var(--ink3);flex:none"><use href="#s-lock"></use></svg>
+      <span style="font-size:11px;color:var(--ink3)">Quotes and fundamentals are fetched only when you open a holding or press Run research — nothing polls in the background.</span>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isHolding }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+
+  <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button type="button" onClick="{{ navPort }}" style="padding:5px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--ink3);cursor:pointer;display:flex"><svg width="13" height="13"><use href="#s-cleft"></use></svg></button>
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:17px;font-weight:700;letter-spacing:-0.01em">NVDA</span>
+          <span style="font-size:12px;color:var(--ink2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">NVIDIA Corp</span>
+          <button type="button" style="margin-left:auto;padding:5px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--warn);cursor:pointer;display:flex"><svg width="13" height="13"><use href="#s-star"></use></svg></button>
+        </div>
+        <div style="margin-top:18px;display:flex;align-items:flex-end;gap:11px;flex-wrap:wrap">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(26px,2.4vw,34px);font-weight:700;letter-spacing:-0.04em;line-height:1;white-space:nowrap">$182.44</span>
+          <span style="display:flex;align-items:center;gap:4px;padding-bottom:4px;font-size:12.5px;font-weight:600;color:var(--bad)"><svg width="13" height="13"><use href="#s-downright"></use></svg>−2.84 (−1.53%)</span>
+        </div>
+        <div style="margin-top:14px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:9px 16px">
+          <sc-for list="{{ holdStats }}" as="s" hint-placeholder-count="6">
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px">
+              <span style="color:var(--ink3)">{{ s.label }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-weight:600;white-space:nowrap">{{ s.value }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:20px 22px;border-right:1px solid var(--line)">
+        <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Your position</div>
+        <div style="margin-top:9px;font-family:'Geist Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums;font-size:clamp(20px,1.9vw,27px);font-weight:700;letter-spacing:-0.03em;white-space:nowrap">$14,595.20</div>
+        <div style="margin-top:6px;display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--em)"><svg width="13" height="13"><use href="#s-upright"></use></svg>+$4,132.00 · +39.5%</div>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:7px">
+          <sc-for list="{{ positionRows }}" as="p" hint-placeholder-count="5">
+            <div style="display:flex;justify-content:space-between;gap:10px;font-size:11.5px">
+              <span style="color:var(--ink3)">{{ p.label }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-weight:600;white-space:nowrap;color:{{ p.color }}">{{ p.value }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+
+      <div style="padding:20px 22px;display:flex;flex-direction:column">
+        <div style="display:flex;align-items:center;gap:8px">
+          <div style="font:700 10px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Lots</div>
+          <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">3 buys · no sells</span>
+        </div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <sc-for list="{{ lots }}" as="l" hint-placeholder-count="3">
+            <div style="display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:var(--panel2)">
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;color:var(--ink3);width:52px;flex:none">{{ l.date }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;width:38px;flex:none;text-align:right">{{ l.qty }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;color:var(--ink2);flex:1;text-align:right">@ {{ l.price }}</span>
+              <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;width:66px;text-align:right;flex:none;color:var(--em)">{{ l.pl }}</span>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="border-radius:12px;border:1px solid var(--em);background:var(--panel);overflow:hidden;position:relative">
+    <div style="position:absolute;inset:0;background:var(--sheen);pointer-events:none"></div>
+    <div style="position:relative;display:flex;align-items:center;gap:11px;padding:13px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap">
+      <svg width="15" height="15" style="color:var(--em)"><use href="#s-spark"></use></svg>
+      <span style="font-size:13px;font-weight:600">Deep research</span>
+      <span style="font-size:11px;color:var(--ink3)">news · insider activity · analyst consensus</span>
+      <div style="margin-left:auto;display:flex;align-items:center;gap:10px">
+        <span style="font-size:10.5px;color:var(--ink3);white-space:nowrap">last run Sep 14 · ~8s · 1 credit</span>
+        <button type="button" style="display:flex;align-items:center;gap:7px;padding:8px 13px;border-radius:8px;border:0;background:var(--em);color:#04140E;font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap"><svg width="13" height="13"><use href="#s-refresh"></use></svg>Run research</button>
+      </div>
+    </div>
+    <div style="position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+
+      <div style="border-right:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)">
+          <svg width="13" height="13" style="color:var(--ink3)"><use href="#s-news"></use></svg>
+          <span style="font-size:12px;font-weight:600">Market news</span>
+          <span style="margin-left:auto;font-size:10px;color:var(--ink3)">6 in 7 days</span>
+        </div>
+        <sc-for list="{{ news }}" as="n" hint-placeholder-count="4">
+          <div style="padding:12px 18px;border-bottom:1px solid var(--line)">
+            <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px">
+              <span style="font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:4px;background:{{ n.tint }};color:{{ n.color }}">{{ n.tone }}</span>
+              <span style="font-size:10px;color:var(--ink3)">{{ n.source }}</span>
+              <span style="margin-left:auto;font-size:10px;color:var(--ink3)">{{ n.when }}</span>
+            </div>
+            <div style="font-size:12px;font-weight:500;line-height:1.45">{{ n.headline }}</div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="border-right:1px solid var(--line)">
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)">
+          <svg width="13" height="13" style="color:var(--ink3)"><use href="#s-users"></use></svg>
+          <span style="font-size:12px;font-weight:600">Insider activity</span>
+          <span style="margin-left:auto;font-size:10px;color:var(--bad)">net −$18.4M · 90d</span>
+        </div>
+        <sc-for list="{{ insiders }}" as="i" hint-placeholder-count="4">
+          <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px">
+            <div style="width:22px;height:22px;border-radius:6px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ i.tint }};color:{{ i.color }}"><svg width="12" height="12"><use href="{{ i.icon }}"></use></svg></div>
+            <div style="flex:1;min-width:0">
+              <div style="font-size:11.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.who }}</div>
+              <div style="font-size:10px;color:var(--ink3);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ i.role }}</div>
+            </div>
+            <div style="text-align:right;flex:none">
+              <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11.5px;font-weight:600;color:{{ i.color }}">{{ i.amount }}</div>
+              <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10px;color:var(--ink3);margin-top:1px">{{ i.shares }}</div>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div>
+        <div style="display:flex;align-items:center;gap:8px;padding:12px 18px;border-bottom:1px solid var(--line)">
+          <svg width="13" height="13" style="color:var(--ink3)"><use href="#s-scale"></use></svg>
+          <span style="font-size:12px;font-weight:600">Analyst consensus</span>
+          <div style="margin-left:auto;display:flex;align-items:center;gap:2px;padding:2px;border-radius:6px;background:var(--panel2);border:1px solid var(--line)">
+            <sc-for list="{{ horizons }}" as="h" hint-placeholder-count="3">
+              <span style="padding:3px 7px;border-radius:4px;font:600 9.5px/1 'Geist Mono',ui-monospace,monospace;background:{{ h.bg }};color:{{ h.fg }}">{{ h.label }}</span>
+            </sc-for>
+          </div>
+        </div>
+        <div style="padding:16px 18px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:13px">
+            <div style="width:62px;height:62px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;border:3px solid var(--em);background:var(--emdim)">
+              <span style="font:700 12px/1 Geist,system-ui,sans-serif;letter-spacing:.04em;color:var(--em)">BUY</span>
+            </div>
+            <div style="min-width:0">
+              <div style="font-size:12px;font-weight:600">Moderate buy · 12 months</div>
+              <div style="font-size:11px;color:var(--ink2);margin-top:4px;line-height:1.45">42 analysts · mean target <strong style="font-family:'Geist Mono',ui-monospace,monospace;color:var(--ink)">$214.00</strong> (+17.3%)</div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:7px">
+            <sc-for list="{{ consensus }}" as="c" hint-placeholder-count="5">
+              <div style="display:flex;align-items:center;gap:10px">
+                <span style="font-size:11px;color:var(--ink2);width:62px;flex:none">{{ c.label }}</span>
+                <div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:3px;width:{{ c.w }};background:{{ c.color }}"></div></div>
+                <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;width:22px;text-align:right;flex:none">{{ c.n }}</span>
+              </div>
+            </sc-for>
+          </div>
+          <div style="padding:11px 13px;border-radius:9px;background:var(--panel2);border:1px solid var(--line);display:flex;gap:9px;align-items:flex-start">
+            <svg width="13" height="13" style="color:var(--em);flex:none;margin-top:1px"><use href="#s-spark"></use></svg>
+            <span style="font-size:11.5px;line-height:1.5;color:var(--ink2)">Chanakya: this is 14% of your portfolio — your largest single position. Trimming a third would lock in $1,377 and bring NVDA in line with your other holdings.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+<sc-if value="{{ isResearch }}">
+<div style="padding:24px;display:flex;flex-direction:column;gap:14px">
+
+  <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+    <div style="flex:1;min-width:280px;display:flex;align-items:center;gap:9px;padding:11px 14px;border-radius:9px;border:1px solid var(--line2);background:var(--panel)">
+      <svg width="15" height="15" style="color:var(--ink3);flex:none"><use href="#s-search"></use></svg>
+      <input type="text" value="ASML" style="flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-family:'Geist Mono',ui-monospace,monospace;font-size:13px;font-weight:600">
+      <span style="font-size:10.5px;color:var(--ink3);white-space:nowrap">stocks · ETFs · bonds · options</span>
+    </div>
+    <button type="button" style="display:flex;align-items:center;gap:7px;padding:11px 14px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink2);font-family:inherit;font-size:12px;cursor:pointer;white-space:nowrap"><svg width="13" height="13"><use href="#s-plus"></use></svg>Add to watchlist</button>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start">
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:flex;align-items:center;gap:9px;padding:12px 18px;border-bottom:1px solid var(--line)">
+        <svg width="14" height="14" style="color:var(--warn)"><use href="#s-star"></use></svg>
+        <span style="font-size:13px;font-weight:600">Watchlist</span>
+        <span style="margin-left:auto;font-size:10.5px;color:var(--ink3)">6 symbols</span>
+      </div>
+      <sc-for list="{{ watchlist }}" as="w" hint-placeholder-count="6">
+        <div style="padding:11px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:11px;background:{{ w.rowBg }}">
+          <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12.5px;font-weight:700;width:58px;flex:none">{{ w.ticker }}</span>
+          <div style="flex:1;min-width:0">
+            <div style="font-size:11.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ w.name }}</div>
+            <div style="font-size:10px;color:var(--ink3);margin-top:2px">{{ w.kind }}</div>
+          </div>
+          <div style="text-align:right;flex:none">
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:12px;font-weight:600">{{ w.price }}</div>
+            <div style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;margin-top:1px;color:{{ w.color }}">{{ w.change }}</div>
+          </div>
+          <span style="width:52px;flex:none;text-align:center;font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.06em;padding:4px 0;border-radius:5px;background:{{ w.ratingBg }};color:{{ w.ratingFg }}">{{ w.rating }}</span>
+        </div>
+      </sc-for>
+      <button type="button" style="width:100%;padding:12px;border:0;background:transparent;color:var(--em);font-family:inherit;font-size:11.5px;cursor:pointer">+ Add a symbol</button>
+    </div>
+
+    <div style="border-radius:12px;border:1px solid var(--line);background:var(--panel);overflow:hidden">
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border-bottom:1px solid var(--line)">
+        <div style="padding:16px 18px;border-right:1px solid var(--line)">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:15px;font-weight:700">ASML</span>
+            <span style="font-size:9.5px;padding:3px 6px;border-radius:4px;background:var(--panel2);border:1px solid var(--line);color:var(--ink3)">NASDAQ</span>
+          </div>
+          <div style="margin-top:4px;font-size:11px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">ASML Holding N.V.</div>
+        </div>
+        <div style="padding:16px 18px;border-right:1px solid var(--line)">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">Last</div>
+          <div style="margin-top:7px;font-family:'Geist Mono',ui-monospace,monospace;font-size:17px;font-weight:600;letter-spacing:-0.02em;white-space:nowrap">$904.12</div>
+          <div style="margin-top:3px;font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--em)">+6.41 (+0.71%)</div>
+        </div>
+        <div style="padding:16px 18px">
+          <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">You own</div>
+          <div style="margin-top:7px;font-size:12.5px;font-weight:600">No position</div>
+          <div style="margin-top:3px;font-size:10.5px;color:var(--ink3)">watching since Aug 11</div>
+        </div>
+      </div>
+
+      <div style="padding:18px;display:flex;flex-direction:column;gap:12px">
+        <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3)">On-demand research</div>
+        <sc-for list="{{ researchCards }}" as="r" hint-placeholder-count="3">
+          <div style="border-radius:10px;border:1px solid {{ r.border }};background:{{ r.bg }};overflow:hidden">
+            <div style="display:flex;align-items:center;gap:10px;padding:12px 14px">
+              <div style="width:26px;height:26px;border-radius:7px;flex:none;display:flex;align-items:center;justify-content:center;background:{{ r.tint }};color:{{ r.color }}"><svg width="14" height="14"><use href="{{ r.icon }}"></use></svg></div>
+              <div style="flex:1;min-width:0">
+                <div style="font-size:12.5px;font-weight:600">{{ r.title }}</div>
+                <div style="font-size:10.5px;color:var(--ink3);margin-top:2px">{{ r.meta }}</div>
+              </div>
+              <button type="button" style="display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:7px;font-family:inherit;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;flex:none;background:{{ r.btnBg }};border:1px solid {{ r.btnBorder }};color:{{ r.btnFg }}"><svg width="12" height="12"><use href="{{ r.btnIcon }}"></use></svg>{{ r.btnLabel }}</button>
+            </div>
+            <sc-if value="{{ r.hasBody }}" hint-placeholder-val="{{ true }}">
+              <div style="padding:0 14px 13px;display:flex;flex-direction:column;gap:8px">
+                <sc-for list="{{ r.body }}" as="b" hint-placeholder-count="2">
+                  <div style="display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:8px;background:var(--panel2);border:1px solid var(--line)">
+                    <span style="font-size:9.5px;font-weight:700;padding:3px 6px;border-radius:4px;flex:none;background:{{ b.tint }};color:{{ b.color }}">{{ b.tag }}</span>
+                    <span style="flex:1;min-width:0;font-size:11.5px;line-height:1.45;color:var(--ink2)">{{ b.text }}</span>
+                    <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:10.5px;color:var(--ink3);flex:none">{{ b.when }}</span>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+          </div>
+        </sc-for>
+        <div style="display:flex;align-items:center;gap:9px;padding:11px 13px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)">
+          <svg width="13" height="13" style="color:var(--ink3);flex:none"><use href="#s-clock"></use></svg>
+          <span style="font-size:11px;color:var(--ink3);line-height:1.45">Each block fetches independently and caches for 24 hours. Run all three for ASML: ~12s, 3 credits.</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</sc-if>
+
+  </div>
+</div>
+
+<sc-if value="{{ dockOpen }}">
+<div onClick="{{ toggleDock }}" style="position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:6"></div>
+<aside style="position:fixed;top:0;right:0;height:100vh;width:min(376px,92vw);border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;z-index:7;box-shadow:-24px 0 48px rgba(0,0,0,.28);animation:mfrise .18s ease-out">
+  <div style="display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)">
+    <div style="width:26px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;background:var(--emdim);color:var(--em)"><svg width="14" height="14"><use href="#s-spark"></use></svg></div>
+    <div style="line-height:1.2">
+      <div style="font-size:13px;font-weight:600">Chanakya</div>
+      <div style="font-size:10px;color:var(--ink3)">reading 412 transactions · 7 accounts</div>
+    </div>
+    <button type="button" onClick="{{ navChan }}" title="Open full page" style="margin-left:auto;padding:6px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:flex"><svg width="14" height="14"><use href="#s-upright"></use></svg></button>
+    <button type="button" onClick="{{ toggleDock }}" style="padding:6px;border-radius:7px;border:1px solid var(--line);background:transparent;color:var(--ink2);cursor:pointer;display:flex"><svg width="14" height="14"><use href="#s-x"></use></svg></button>
+  </div>
+  <div style="flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px">
+    <div style="align-self:flex-end;max-width:84%;padding:10px 13px;border-radius:12px 12px 4px 12px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;line-height:1.5">Why is September higher than August?</div>
+    <div style="display:flex;flex-direction:column;gap:9px">
+      <div style="font-size:12.5px;line-height:1.6;color:var(--ink)">September is <strong style="font-family:'Geist Mono',ui-monospace,monospace">$178.42</strong> above August. Almost all of it is groceries — you made two Costco runs in the week of Sep 8 instead of one.</div>
+      <div style="border-radius:10px;border:1px solid var(--line);background:var(--panel2);padding:13px">
+        <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:11px">Aug → Sep by category</div>
+        <sc-for list="{{ dockDelta }}" as="d" hint-placeholder-count="4">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+            <span style="font-size:11.5px;color:var(--ink2);width:82px;flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{ d.label }}</span>
+            <div style="flex:1;height:6px;border-radius:3px;background:var(--line);overflow:hidden"><div style="height:100%;border-radius:3px;width:{{ d.w }};background:{{ d.color }}"></div></div>
+            <span style="font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:600;width:60px;text-align:right;color:{{ d.color }}">{{ d.delta }}</span>
+          </div>
+        </sc-for>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <span style="font-size:10.5px;padding:4px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--ink3)">Sep 2026 · 3 accounts</span>
+        <span style="font-size:10.5px;padding:4px 8px;border-radius:5px;background:var(--panel2);border:1px solid var(--line);color:var(--ink3)">118 transactions</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+      <div style="font:700 9.5px/1 Geist,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-bottom:2px">Try next</div>
+      <sc-for list="{{ suggestions }}" as="s" hint-placeholder-count="3">
+        <button type="button" style="text-align:left;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink2);font-family:inherit;font-size:12px;cursor:pointer">{{ s.text }}</button>
+      </sc-for>
+    </div>
+  </div>
+  <div style="padding:12px;border-top:1px solid var(--line)">
+    <div style="display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:10px;border:1px solid var(--line2);background:var(--panel2)">
+      <svg width="14" height="14" style="color:var(--em);flex:none"><use href="#s-spark"></use></svg>
+      <input type="text" placeholder="Ask about your money…" style="flex:1;min-width:0;border:0;background:transparent;outline:none;color:var(--ink);font-family:inherit;font-size:12.5px">
+      <button type="button" style="width:26px;height:26px;border-radius:7px;border:0;background:var(--em);color:#04140E;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none"><svg width="14" height="14"><use href="#s-aup"></use></svg></button>
+    </div>
+  </div>
+</aside>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1600,&quot;height&quot;:1000},&quot;startScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dash&quot;,&quot;accounts&quot;,&quot;account&quot;,&quot;month&quot;,&quot;tx&quot;,&quot;goals&quot;,&quot;imp&quot;,&quot;chanakya&quot;,&quot;portfolio&quot;,&quot;holding&quot;,&quot;research&quot;,&quot;mobile&quot;],&quot;default&quot;:&quot;dash&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Demo state&quot;},&quot;startTheme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;dark&quot;,&quot;light&quot;],&quot;default&quot;:&quot;light&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Demo state&quot;},&quot;chanakyaDocked&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Demo state&quot;},&quot;accent&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;options&quot;:[&quot;#10B981&quot;,&quot;#6366F1&quot;,&quot;#F59E0B&quot;,&quot;#0EA5E9&quot;],&quot;default&quot;:&quot;#10B981&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Brand&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;Comfortable&quot;,&quot;Compact&quot;],&quot;default&quot;:&quot;Comfortable&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;section&quot;:&quot;Brand&quot;}}">
+const C = {
+  investment:{l:"Investment",i:"#s-tup",c:"#10b981"},
+  food_dining:{l:"Food & Dining",i:"#s-food",c:"#f97316"},
+  shopping:{l:"Shopping",i:"#s-bag",c:"#8b5cf6"},
+  health:{l:"Health",i:"#s-heart",c:"#ef4444"},
+  cafe:{l:"Cafe",i:"#s-coffee",c:"#d97706"},
+  activities:{l:"Activities",i:"#s-dumbbell",c:"#ec4899"},
+  insurance:{l:"Insurance",i:"#s-shield",c:"#0284c7"},
+  money_transfer:{l:"Money Transfer",i:"#s-swap",c:"#0ea5e9"},
+  bills_utilities:{l:"Bills & Utilities",i:"#s-zap",c:"#eab308"},
+  transport:{l:"Transport",i:"#s-car",c:"#14b8a6"},
+  entertainment:{l:"Entertainment",i:"#s-film",c:"#a855f7"},
+  groceries:{l:"Groceries",i:"#s-cart",c:"#22c55e"},
+  rent_mortgage:{l:"Rent / Mortgage",i:"#s-house",c:"#64748b"},
+  salary:{l:"Salary",i:"#s-cash",c:"#16a34a"},
+  interest:{l:"Interest",i:"#s-percent",c:"#0891b2"},
+  other:{l:"Other",i:"#s-dots",c:"#94a3b8"},
+};
+const m2 = (n) => "$" + Math.abs(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+const m0 = (n) => "$" + Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:0});
+
+const ACCOUNTS = [
+  {id:"scotia-chq", name:"Scotiabank Preferred", kind:"Chequing", icon:"#s-bank", color:"#0EA5E9", balance:6412.88, mask:"•••• 4471", meta:"as of Sep 18"},
+  {id:"scotia-sav", name:"Momentum Savings", kind:"Savings", icon:"#s-piggy", color:"#22C55E", balance:18240.00, mask:"•••• 9920", meta:"3.05% APY"},
+  {id:"amex", name:"Amex Cobalt", kind:"Credit card", icon:"#s-card", color:"#F59E0B", balance:-2184.32, mask:"•••• 3007", limit:8000, due:"Oct 3", meta:"due Oct 3 · 27% used"},
+  {id:"visa", name:"Scotia Visa Infinite", kind:"Credit card", icon:"#s-card", color:"#EF4444", balance:-1034.62, mask:"•••• 8812", limit:12000, due:"Sep 28", meta:"due Sep 28 · 9% used"},
+  {id:"cibc", name:"CIBC Dividend Platinum", kind:"Credit card", icon:"#s-card", color:"#A855F7", balance:-612.40, mask:"•••• 5540", limit:5000, due:"Oct 12", meta:"due Oct 12 · 12% used"},
+  {id:"tfsa", name:"Questrade TFSA", kind:"Investment", icon:"#s-brief", color:"#10B981", balance:41208.55, mask:"•••• 1180", meta:"+6.2% YTD"},
+  {id:"rrsp", name:"Wealthsimple RRSP", kind:"Investment", icon:"#s-brief", color:"#10B981", balance:63940.10, mask:"•••• 7723", meta:"+8.4% YTD"},
+];
+
+const TITLES = {
+  dash:"Overview", accounts:"Accounts", account:"Accounts / Amex Cobalt",
+  month:"Month view — September 2026", tx:"Transactions", goals:"Goals",
+  imp:"Import statements", chanakya:"Chanakya", mobile:"Mobile designs",
+  portfolio:"Portfolio", holding:"Portfolio / NVDA", research:"Research",
+};
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      screen: props.startScreen || "dash",
+      theme: props.startTheme || "dark",
+      dock: !!props.chanakyaDocked,
+      acct: "amex",
+    };
+  }
+
+  applyTheme() {
+    const root = document.getElementById("mf");
+    if (!root) return;
+    const accent = this.props.accent || "#10B981";
+    root.style.setProperty("--em", accent);
+    root.style.setProperty("--em2", accent);
+    root.style.setProperty("--emdim", accent + "22");
+    root.style.setProperty("--sheen",
+      "linear-gradient(135deg," + accent + "2e," + accent + "00 60%)");
+    root.style.zoom = this.props.density === "Compact" ? "0.9" : "";
+  }
+
+  componentDidMount() { this.applyTheme(); }
+  componentDidUpdate() { this.applyTheme(); }
+
+  go(screen) { return () => this.setState({ screen }); }
+
+  renderVals() {
+    const s = this.state;
+    const on = (k) => s.screen === k;
+    const nv = (k) => ({
+      bg: on(k) ? "var(--emdim)" : "transparent",
+      fg: on(k) ? "var(--em2)" : "var(--ink2)",
+      bar: on(k) ? "var(--em)" : "transparent",
+    });
+    const d = nv("dash"), a = nv("accounts"), mo = nv("month"), t = nv("tx"),
+          g = nv("goals"), im = nv("imp"), ch = nv("chanakya");
+
+    const trendRaw = [
+      ["O",8940,6420],["N",8940,7810],["D",9180,9240],["J",9180,5980],
+      ["F",9180,6110],["M",9240,6740],["A",9240,7020],["M",9240,5455],
+      ["J",9240,6310],["J",9240,6880],["A",9240,5940],["S",9240,6118],
+    ];
+    const peak = 9240;
+
+    return {
+      theme: s.theme,
+      themeIcon: s.theme === "dark" ? "#s-sun" : "#s-moon",
+      toggleTheme: () => this.setState({ theme: s.theme === "dark" ? "light" : "dark" }),
+      dockOpen: s.dock,
+      toggleDock: () => this.setState({ dock: !s.dock }),
+      pageTitle: TITLES[s.screen] || "Overview",
+      showMonthPicker: on("month") || on("tx") || on("goals"),
+
+      navDash: this.go("dash"), navAcc: this.go("accounts"), navMonth: this.go("month"),
+      navTx: this.go("tx"), navGoals: this.go("goals"), navImport: this.go("imp"),
+      navChan: this.go("chanakya"), navMobile: this.go("mobile"),
+      navPort: this.go("portfolio"), navHold: this.go("holding"), navRes: this.go("research"),
+      nPortBg: nv("portfolio").bg, nPortFg: nv("portfolio").fg, nPortBar: nv("portfolio").bar,
+      nHoldBg: nv("holding").bg, nHoldFg: nv("holding").fg, nHoldBar: nv("holding").bar,
+      nResBg: nv("research").bg, nResFg: nv("research").fg, nResBar: nv("research").bar,
+      isPortfolio: on("portfolio"), isHolding: on("holding"), isResearch: on("research"),
+
+      allocation: [
+        ["US equities", 48122.26, "#10B981"],
+        ["Canadian equities", 21858.64, "#0EA5E9"],
+        ["Index ETFs", 24346.00, "#6366F1"],
+        ["Bonds & GICs", 8461.75, "#F59E0B"],
+        ["Options", 2360.00, "#A855F7"],
+      ].map(([label, amt, color]) => ({
+        label, color, amount: m2(amt),
+        pct: (amt / 105148.65 * 100).toFixed(1) + "%",
+        w: (amt / 105148.65 * 100) + "%",
+      })),
+
+      movers: [
+        ["NVDA", -1.53, 14595.20], ["SHOP", -2.11, 6842.30],
+        ["VFV", 0.42, 18420.00], ["ASML", 0.71, 0], ["ENB", 1.18, 5104.60],
+      ].filter((r) => r[2] > 0).map(([ticker, chg, value]) => ({
+        ticker, value: m0(value),
+        change: (chg > 0 ? "+" : "−") + Math.abs(chg).toFixed(2) + "%",
+        color: chg > 0 ? "var(--em)" : "var(--bad)",
+        justify: chg > 0 ? "flex-start" : "flex-end",
+        w: Math.min(Math.abs(chg) / 2.5 * 100, 100) + "%",
+      })),
+
+      holdingTabs: ["All", "Stocks", "ETFs", "Bonds", "Options"].map((label, i) => ({
+        label,
+        bg: i === 0 ? "var(--emdim)" : "transparent",
+        fg: i === 0 ? "var(--em)" : "var(--ink3)",
+      })),
+
+      holdingGroups: [
+        ["Stocks", [
+          ["NVDA","NVIDIA Corp",80,130.79,182.44,"Questrade TFSA","fresh",1],
+          ["MSFT","Microsoft Corp",24,388.50,512.80,"Questrade TFSA","none",1],
+          ["AAPL","Apple Inc.",46,171.20,236.14,"Wealthsimple RRSP","none",1],
+          ["AMZN","Amazon.com Inc.",38,148.60,195.80,"Wealthsimple RRSP","none",1],
+          ["COST","Costco Wholesale Corp",3,712.00,972.34,"Questrade TFSA","none",1],
+          ["SHOP","Shopify Inc. Class A",62,84.20,110.36,"Questrade TFSA","stale",1],
+          ["ENB","Enbridge Inc.",104,44.15,49.08,"Wealthsimple RRSP","none",1],
+          ["ATD","Alimentation Couche-Tard",70,71.40,76.22,"Wealthsimple RRSP","none",1],
+          ["RY","Royal Bank of Canada",28,142.30,163.45,"Wealthsimple RRSP","none",1],
+        ]],
+        ["ETFs", [
+          ["VFV","Vanguard S&P 500 Index ETF",142,104.60,129.72,"Wealthsimple RRSP","fresh",1],
+          ["XIC","iShares Core S&P/TSX Capped",96,34.80,40.19,"Wealthsimple RRSP","none",1],
+          ["XEQT","iShares Core Equity ETF",56,31.10,36.92,"Questrade TFSA","none",1],
+        ]],
+        ["Bonds & options", [
+          ["CGB26","Canada 3.25% Jun 2026",85,98.10,99.55,"Wealthsimple RRSP","none",1],
+          ["NVDA C200","NVDA Call $200 · Jan 2027 · 4 contracts",4,4.10,5.90,"Questrade TFSA","stale",100],
+        ]],
+      ].map(([label, rows]) => {
+        const mapped = rows.map(([ticker, name, qty, buy, last, account, res, mult]) => {
+          const q = Number(qty) * mult;
+          const value = q * last, cost = q * buy, pl = value - cost;
+          return {
+            ticker, name, account, qty: mult > 1 ? qty + "×100" : String(qty),
+            buy: "$" + buy.toFixed(2), last: "$" + last.toFixed(2),
+            value: m2(value),
+            pl: (pl >= 0 ? "+" : "−") + m2(pl),
+            plPct: (pl >= 0 ? "+" : "−") + Math.abs(pl / cost * 100).toFixed(1) + "%",
+            plColor: pl >= 0 ? "var(--em)" : "var(--bad)",
+            resLabel: res === "fresh" ? "Fresh" : res === "stale" ? "Refresh" : "Run",
+            resBg: res === "fresh" ? "var(--emdim)" : "transparent",
+            resBorder: res === "fresh" ? "var(--em)" : "var(--line2)",
+            resFg: res === "fresh" ? "var(--em)" : res === "stale" ? "var(--warn)" : "var(--ink2)",
+            open: () => this.setState({ screen: "holding" }),
+            _value: value, _pl: pl,
+          };
+        });
+        const tv = mapped.reduce((n, r) => n + r._value, 0);
+        const tp = mapped.reduce((n, r) => n + r._pl, 0);
+        return {
+          label, rows: mapped, total: m2(tv),
+          pl: (tp >= 0 ? "+" : "−") + m2(tp),
+          plColor: tp >= 0 ? "var(--em)" : "var(--bad)",
+        };
+      }),
+
+      holdStats: [
+        ["Day range","$180.10 – $186.02"], ["52-week","$94.30 – $195.40"],
+        ["Market cap","$4.44T"], ["P/E","52.8"],
+        ["Dividend","0.02%"], ["Next earnings","Nov 19"],
+      ].map(([label, value]) => ({ label, value })),
+
+      positionRows: [
+        ["Shares", "80", "var(--ink)"],
+        ["Average cost", "$130.79", "var(--ink)"],
+        ["Book value", "$10,463.20", "var(--ink)"],
+        ["Today", "−$227.20", "var(--bad)"],
+        ["Portfolio weight", "13.9%", "var(--warn)"],
+        ["Unrealized P/L", "+$4,132.00", "var(--em)"],
+      ].map(([label, value, color]) => ({ label, value, color })),
+
+      lots: [
+        ["Mar 2024","30","$98.40","+$2,521.20"],
+        ["Aug 2024","30","$142.10","+$1,210.20"],
+        ["Feb 2025","20","$162.41","+$400.60"],
+      ].map(([date, qty, price, pl]) => ({ date, qty, price, pl })),
+
+      news: [
+        ["Positive","Reuters","2h","Blackwell shipments ahead of schedule, two hyperscalers raise orders"],
+        ["Neutral","Bloomberg","1d","Export-licence review for China-bound accelerators extended to December"],
+        ["Positive","WSJ","2d","Data-centre revenue guidance lifted; gross margin held above 73%"],
+        ["Negative","FT","4d","Two analysts flag customer concentration as top four buyers reach 46% of revenue"],
+      ].map(([tone, source, when, headline]) => ({
+        tone, source, when, headline,
+        color: tone === "Positive" ? "#10B981" : tone === "Negative" ? "#EF4444" : "#94A3B8",
+        tint: tone === "Positive" ? "rgba(16,185,129,.16)" : tone === "Negative" ? "rgba(239,68,68,.16)" : "rgba(148,163,184,.16)",
+      })),
+
+      insiders: [
+        ["J. Huang","CEO · Sep 12","sell","−$12.2M","64,000 sh"],
+        ["C. Kress","CFO · Sep 08","sell","−$4.1M","22,400 sh"],
+        ["D. Shoquist","EVP Ops · Aug 29","sell","−$2.6M","14,100 sh"],
+        ["A. Coxe","Director · Aug 14","buy","+$0.5M","2,700 sh"],
+      ].map(([who, role, kind, amount, shares]) => ({
+        who, role, amount, shares,
+        icon: kind === "buy" ? "#s-tup" : "#s-tdown",
+        color: kind === "buy" ? "#10B981" : "#EF4444",
+        tint: kind === "buy" ? "rgba(16,185,129,.16)" : "rgba(239,68,68,.16)",
+      })),
+
+      horizons: ["3M","12M","3Y"].map((label, i) => ({
+        label,
+        bg: i === 1 ? "var(--emdim)" : "transparent",
+        fg: i === 1 ? "var(--em)" : "var(--ink3)",
+      })),
+
+      consensus: [
+        ["Strong buy", 24, "#10B981"], ["Buy", 11, "#34D399"],
+        ["Hold", 6, "#94A3B8"], ["Sell", 1, "#F59E0B"], ["Strong sell", 0, "#EF4444"],
+      ].map(([label, n, color]) => ({
+        label, n: String(n), color, w: (n / 24 * 100) + "%",
+      })),
+
+      watchlist: [
+        ["ASML","ASML Holding N.V.","Stock · NASDAQ",904.12,0.71,"BUY",true],
+        ["VDY","Vanguard FTSE Cdn High Div","ETF · TSX",48.16,-0.22,"HOLD",false],
+        ["MSFT","Microsoft Corp","Stock · NASDAQ",512.80,0.34,"BUY",false],
+        ["BCE","BCE Inc.","Stock · TSX",33.04,-1.42,"SELL",false],
+        ["XEQT","iShares Core Equity ETF","ETF · TSX",36.92,0.18,"HOLD",false],
+        ["CA 5Y","Canada 5-year benchmark","Bond",99.62,0.04,"HOLD",false],
+      ].map(([ticker, name, kind, price, chg, rating, active]) => ({
+        ticker, name, kind,
+        price: "$" + price.toFixed(2),
+        change: (chg > 0 ? "+" : "−") + Math.abs(chg).toFixed(2) + "%",
+        color: chg > 0 ? "var(--em)" : "var(--bad)",
+        rowBg: active ? "var(--emdim)" : "transparent",
+        rating,
+        ratingBg: rating === "BUY" ? "rgba(16,185,129,.16)" : rating === "SELL" ? "rgba(239,68,68,.16)" : "rgba(148,163,184,.16)",
+        ratingFg: rating === "BUY" ? "#10B981" : rating === "SELL" ? "#EF4444" : "var(--ink2)",
+      })),
+
+      researchCards: [
+        { icon:"#s-news", color:"#0EA5E9", tint:"rgba(14,165,233,.16)",
+          title:"Market news", meta:"cached 3h ago · 8 items",
+          border:"var(--line)", bg:"transparent",
+          btnLabel:"Refresh", btnIcon:"#s-refresh", btnBg:"transparent",
+          btnBorder:"var(--line2)", btnFg:"var(--ink2)",
+          hasBody: true,
+          body: [
+            { tag:"POS", color:"#10B981", tint:"rgba(16,185,129,.16)", when:"3h",
+              text:"High-NA EUV order book extended into 2028 after two foundry commitments." },
+            { tag:"NEU", color:"#94A3B8", tint:"rgba(148,163,184,.16)", when:"1d",
+              text:"Dutch export rules unchanged in latest review; China revenue guidance held." },
+          ] },
+        { icon:"#s-users", color:"#A855F7", tint:"rgba(168,85,247,.16)",
+          title:"Insider buys & sells", meta:"not fetched · ~4s, 1 credit",
+          border:"var(--line)", bg:"transparent",
+          btnLabel:"Run research", btnIcon:"#s-spark", btnBg:"var(--em)",
+          btnBorder:"var(--em)", btnFg:"#04140E",
+          hasBody: false, body: [] },
+        { icon:"#s-scale", color:"#F59E0B", tint:"rgba(245,158,11,.16)",
+          title:"Analyst consensus", meta:"not fetched · ~5s, 1 credit",
+          border:"var(--line)", bg:"transparent",
+          btnLabel:"Run research", btnIcon:"#s-spark", btnBg:"var(--em)",
+          btnBorder:"var(--em)", btnFg:"#04140E",
+          hasBody: false, body: [] },
+      ],
+
+      isDash: on("dash"), isAccounts: on("accounts"), isAccount: on("account"),
+      isMonth: on("month"), isTx: on("tx"), isGoals: on("goals"), isImport: on("imp"),
+      isChanakya: on("chanakya"), isMobile: on("mobile"),
+
+      nDashBg:d.bg, nDashFg:d.fg, nDashBar:d.bar,
+      nAccBg:a.bg, nAccFg:a.fg, nAccBar:a.bar,
+      nMonBg:mo.bg, nMonFg:mo.fg, nMonBar:mo.bar,
+      nTxBg:t.bg, nTxFg:t.fg, nTxBar:t.bar,
+      nGoalBg:g.bg, nGoalFg:g.fg, nGoalBar:g.bar,
+      nImpBg:im.bg, nImpFg:im.fg, nImpBar:im.bar,
+      nChaBg:ch.bg, nChaFg:ch.fg, nChaBar:ch.bar,
+
+      alerts: [
+        { icon:"#s-alert", color:"#F59E0B", tint:"rgba(245,158,11,.14)",
+          title:"Scotia Visa Infinite due in 9 days",
+          body:"Statement closed Sep 3 · minimum $10.00", amount:"$1,034.62" },
+        { icon:"#s-clock", color:"#EF4444", tint:"rgba(239,68,68,.14)",
+          title:"Amex Cobalt statement closes Sep 23",
+          body:"Pay $1,150 before close to keep utilization under 30%", amount:"$2,184.32" },
+        { icon:"#s-file", color:"#0EA5E9", tint:"rgba(14,165,233,.14)",
+          title:"3 transactions need review",
+          body:"From cibc-dividend-2026-09.pdf · low confidence", amount:"3" },
+      ],
+
+      accountStrip: ACCOUNTS.slice(0,5).map((x) => ({
+        name: x.name, kind: x.kind, icon: x.icon, color: x.color,
+        tint: x.color + "22", meta: x.meta,
+        balance: (x.balance < 0 ? "−" : "") + m2(x.balance),
+        balColor: x.balance < 0 ? "var(--bad)" : "var(--ink)",
+        barW: x.limit ? Math.round(Math.abs(x.balance) / x.limit * 100) + "%" : "100%",
+        open: () => this.setState({ screen: "account", acct: x.id }),
+      })),
+
+      insights: [
+        { n:"01", head:"Groceries are 22% above your 3-month average",
+          body:"$712.44 so far this month vs $584 typical. Two Costco runs in the week of Sep 8 account for $206 of the gap.",
+          tag:"Groceries · Sep", action:"Show the weeks" },
+        { n:"02", head:"Paying $1,150 on the Amex before Sep 23 saves you $31",
+          body:"It also drops reported utilization from 27% to 13%, which matters if you're applying for the mortgage renewal in Q1.",
+          tag:"Amex Cobalt", action:"Draft a payment plan" },
+        { n:"03", head:"Dining out is down 31% since you set the $350 cap",
+          body:"On pace to finish September at $262 against a $350 cap. If that holds through December you free up $1,050 a year.",
+          tag:"Goal · Food & Dining", action:"Raise the cap?" },
+      ],
+
+      trend: trendRaw.map(([label, inc, spd], i) => ({
+        label,
+        incH: Math.round(inc / peak * 140) + "px",
+        spdH: Math.round(spd / peak * 140) + "px",
+        labelColor: i === 11 ? "var(--em)" : "var(--ink3)",
+      })),
+
+      goals: [
+        ["groceries", 712.44, 650], ["food_dining", 241.10, 350],
+        ["transport", 286.30, 400], ["shopping", 318.02, 500],
+      ].map(([k, spent, cap]) => {
+        const pct = spent / cap * 100;
+        return {
+          label: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+          figures: m2(spent) + " / " + m0(cap),
+          barW: Math.min(pct, 100) + "%",
+          barColor: pct > 100 ? "var(--bad)" : pct > 85 ? "var(--warn)" : "var(--em)",
+          pct: Math.round(pct) + "%",
+        };
+      }),
+
+      recurring: [
+        ["Payroll — Nexus Systems","Bi-weekly · next Sep 25","salary",4620.00,true],
+        ["Rogers Internet","Monthly · next Sep 24","bills_utilities",-94.99],
+        ["Spotify Family","Monthly · next Sep 27","entertainment",-22.59],
+        ["TD Mortgage","Monthly · next Oct 1","rent_mortgage",-2340.18],
+        ["Security National Insurance","Monthly · next Oct 4","insurance",-229.35],
+        ["Enbridge Gas","Monthly · next Oct 8","bills_utilities",-68.42],
+      ].map(([name, cadence, k, amt]) => ({
+        name, cadence, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: (amt > 0 ? "+" : "−") + m2(amt),
+        amtColor: amt > 0 ? "var(--em)" : "var(--ink)",
+      })),
+
+      dockDelta: [
+        ["Groceries","+$206.18","#EF4444","72%"],
+        ["Transport","+$41.90","#EF4444","24%"],
+        ["Food & Dining","−$52.40","#10B981","30%"],
+        ["Shopping","−$17.26","#10B981","12%"],
+      ].map(([label, delta, color, w]) => ({ label, delta, color, w })),
+
+      accountGroups: [
+        { title: "Cash", keys: ["scotia-chq","scotia-sav"] },
+        { title: "Credit cards", keys: ["amex","visa","cibc"] },
+        { title: "Investments", keys: ["tfsa","rrsp"] },
+      ].map((grp) => {
+        const items = ACCOUNTS.filter((x) => grp.keys.indexOf(x.id) >= 0);
+        const sum = items.reduce((n, x) => n + x.balance, 0);
+        return {
+          title: grp.title,
+          total: (sum < 0 ? "−" : "") + m2(sum),
+          items: items.map((x) => {
+            const util = x.limit ? Math.abs(x.balance) / x.limit * 100 : 0;
+            const uc = util > 30 ? "var(--warn)" : "var(--em)";
+            return {
+              name: x.name, mask: x.mask, icon: x.icon, color: x.color, tint: x.color + "22",
+              balance: (x.balance < 0 ? "−" : "") + m2(x.balance),
+              balColor: x.balance < 0 ? "var(--bad)" : "var(--ink)",
+              sub: x.limit ? "of " + m0(x.limit) + " limit" : x.meta,
+              isCard: !!x.limit,
+              utilLabel: "Utilization",
+              utilPct: Math.round(util) + "%",
+              utilW: Math.min(util, 100) + "%",
+              utilColor: uc,
+              dueText: "Payment due " + x.due,
+              dueAmount: m2(x.balance),
+              dueColor: x.id === "visa" ? "var(--warn)" : "var(--ink2)",
+              activity: x.limit ? "41 transactions this cycle" : x.meta,
+              open: () => this.setState({ screen: "account", acct: x.id }),
+            };
+          }),
+        };
+      }),
+
+      cycleBars: [140,0,62,210,38,0,0,96,412,74,0,55,128,0,31,180,0,0,88,240,42,66]
+        .map((v) => ({
+          h: Math.max(3, Math.round(v / 412 * 56)) + "px",
+          color: v > 200 ? "var(--warn)" : v === 0 ? "var(--line)" : "var(--em)",
+        })),
+
+      acctCats: [
+        ["groceries", 412.88], ["food_dining", 286.40], ["transport", 241.19],
+        ["entertainment", 186.16], ["shopping", 158.30], ["cafe", 92.51],
+      ].map(([k, amt]) => ({
+        label: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: m2(amt), w: Math.round(amt / 412.88 * 100) + "%",
+      })),
+
+      acctRecurring: [
+        ["Spotify Family","Monthly · 27th","entertainment",22.59],
+        ["Netflix Standard","Monthly · 14th","entertainment",20.99],
+        ["Rogers Internet","Monthly · 24th","bills_utilities",94.99],
+        ["GoodLife Fitness","Monthly · 2nd","activities",47.59],
+      ].map(([name, cadence, k, amt]) => ({
+        name, cadence, icon: C[k].i, color: C[k].c, tint: C[k].c + "22", amount: m2(amt),
+      })),
+
+      acctTx: [
+        ["Sep 18","COSTCO WHOLESALE W1263 AJAX","groceries",-184.22],
+        ["Sep 17","PRESTO FARE/S5F2W8T9DK","transport",-19.18],
+        ["Sep 16","SULTAN'S MEDITERRANEAN","food_dining",-42.60],
+        ["Sep 15","AMZN Mktp CA*QY32T7OZ3","shopping",-33.89],
+        ["Sep 14","NETFLIX.COM 866-579-7172","entertainment",-20.99],
+        ["Sep 13","TIM HORTONS #5538 WHITBY","cafe",-7.10],
+        ["Sep 12","PETRO-CANADA 07741 AJAX","transport",-71.40],
+        ["Sep 11","FRESHCO #3883 WHITBY","groceries",-62.18],
+        ["Sep 10","PAYMENT THANK YOU / PAIEMENT","money_transfer",640.00],
+        ["Sep 09","MR. SINGH'S PIZZA OSHAWA","food_dining",-25.99],
+      ].map(([date, desc, k, amt]) => ({
+        date, desc, cat: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: (amt > 0 ? "+" : "−") + m2(amt),
+        amtColor: amt > 0 ? "var(--em)" : "var(--ink)",
+      })),
+
+      daily: [
+        [0,188],[0,42],[4620,310],[0,0],[0,96],[0,240],[0,58],[0,412],
+        [0,76],[640,134],[0,0],[0,71],[0,188],[0,21],[0,164],[0,92],
+        [0,0],[0,246],[4620,118],[0,64],[0,38],[0,205],[0,0],[0,142],
+        [0,88],[0,31],[0,176],[0,58],[0,0],[0,104],
+      ].map(([inp, out]) => ({
+        up: Math.round(inp / 4620 * 88) + "px",
+        down: Math.max(2, Math.round(out / 412 * 88)) + "px",
+        outColor: out > 300 ? "var(--warn)" : "var(--ink3)",
+      })),
+
+      byAccount: [
+        ["Amex Cobalt", 1612.44, "#F59E0B"],
+        ["Scotiabank Preferred", 2814.20, "#0EA5E9"],
+        ["Scotia Visa Infinite", 1034.62, "#EF4444"],
+        ["CIBC Dividend Platinum", 657.16, "#A855F7"],
+      ].map(([name, amt, color]) => ({
+        name, color, amount: m2(amt),
+        pct: Math.round(amt / 6118.42 * 100) + "%",
+        w: (amt / 6118.42 * 100) + "%",
+      })),
+
+      monthCats: [
+        ["rent_mortgage", 2340.18, 0], ["groceries", 712.44, 22],
+        ["bills_utilities", 486.24, -3], ["transport", 412.60, 11],
+        ["shopping", 318.02, -9], ["insurance", 229.35, 0],
+        ["food_dining", 241.10, -31], ["entertainment", 186.16, 4],
+      ].map(([k, amt, delta]) => ({
+        label: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: m2(amt),
+        delta: delta === 0 ? "—" : (delta > 0 ? "+" : "") + delta + "%",
+        deltaColor: delta > 8 ? "var(--warn)" : delta < -8 ? "var(--em)" : "var(--ink3)",
+      })),
+
+      incomeSrc: [
+        ["Payroll — Nexus Systems", 9240.00, "2 deposits · bi-weekly", "100%"],
+        ["Dividends — Questrade TFSA", 184.20, "quarterly", "2%"],
+        ["Interest — Momentum Savings", 46.31, "monthly", "1%"],
+      ].map(([name, amt, note, w]) => ({ name, note, w, amount: m2(amt) })),
+
+      monthNotes: [
+        { icon:"#s-alert", color:"#F59E0B", tint:"rgba(245,158,11,.16)",
+          text:"Groceries $128 over your cap — the only category that broke its goal." },
+        { icon:"#s-check", color:"#10B981", tint:"rgba(16,185,129,.16)",
+          text:"Dining out landed at $241 against a $350 cap, the fourth month in a row under." },
+        { icon:"#s-repeat", color:"#6366F1", tint:"rgba(99,102,241,.16)",
+          text:"One new recurring charge detected: GoodLife Fitness, $47.59/mo since Sep 2." },
+      ],
+
+      txFilters: [
+        ["All accounts", true], ["All categories", false],
+        ["September 2026", false], ["Any amount", false],
+      ].map(([label, active]) => ({
+        label,
+        bg: active ? "var(--emdim)" : "var(--panel)",
+        border: active ? "var(--em)" : "var(--line)",
+        fg: active ? "var(--em)" : "var(--ink2)",
+      })),
+
+      txGroups: [
+        ["Today · Sep 18", [
+          ["14:22","COSTCO WHOLESALE W1263 AJAX","groceries","Amex Cobalt",-184.22,["review"]],
+          ["09:04","PETRO-CANADA 07741 AJAX","transport","Scotia Visa Infinite",-71.40,[]],
+        ]],
+        ["Yesterday · Sep 17", [
+          ["18:47","SULTAN'S MEDITERRANEAN","food_dining","Amex Cobalt",-42.60,[]],
+          ["12:10","PRESTO FARE/S5F2W8T9DK","transport","Amex Cobalt",-19.18,["recurring"]],
+          ["08:32","TIM HORTONS #5538 WHITBY","cafe","Amex Cobalt",-7.10,[]],
+        ]],
+        ["Wed · Sep 16", [
+          ["22:01","NETFLIX.COM 866-579-7172","entertainment","Amex Cobalt",-20.99,["recurring"]],
+          ["16:40","AMZN Mktp CA*QY32T7OZ3","shopping","CIBC Dividend Platinum",-33.89,["review"]],
+          ["07:00","PAYROLL DEP NEXUS SYSTEMS","salary","Scotiabank Preferred",4620.00,["recurring"]],
+        ]],
+      ].map(([day, rows]) => ({
+        day,
+        total: (() => {
+          const n = rows.reduce((a, r) => a + r[4], 0);
+          return (n > 0 ? "+" : "−") + m2(n);
+        })(),
+        rows: rows.map(([time, desc, k, account, amt, flags]) => ({
+          time, desc, account, cat: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+          amount: (amt > 0 ? "+" : "−") + m2(amt),
+          amtColor: amt > 0 ? "var(--em)" : "var(--ink)",
+          flags: flags.map((f) => f === "recurring"
+            ? { icon:"#s-repeat", color:"#6366F1", tint:"rgba(99,102,241,.16)", title:"Recurring" }
+            : { icon:"#s-spark", color:"#F59E0B", tint:"rgba(245,158,11,.16)", title:"Category needs review" }),
+        })),
+      })),
+
+      goalRows: [
+        ["groceries", 712.44, 650, 1046, "18 days in · 2 Costco runs"],
+        ["food_dining", 241.10, 350, 262, "restaurants and delivery"],
+        ["transport", 286.30, 400, 384, "fuel, transit, parking"],
+        ["shopping", 318.02, 500, 440, "excludes groceries"],
+        ["entertainment", 186.16, 220, 198, "subscriptions and events"],
+        ["cafe", 92.51, 150, 136, "Tim Hortons is 71% of this"],
+        ["activities", 47.59, 150, 132, "gym and classes"],
+      ].map(([k, spent, cap, projected, note]) => {
+        const pct = spent / cap * 100, pp = projected / cap * 100;
+        const over = pp > 100, risk = pp > 92;
+        const barColor = over ? "var(--bad)" : risk ? "var(--warn)" : "var(--em)";
+        return {
+          label: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22", note,
+          cap: m0(cap), spent: m2(spent), projected: m2(projected),
+          barW: Math.min(pct, 100) + "%", projW: Math.min(pp, 100) + "%", barColor,
+          status: over ? "Over by " + m0(projected - cap) : risk ? "At risk" : "On track",
+          statusColor: barColor,
+          statusTint: over ? "rgba(239,68,68,.14)" : risk ? "rgba(245,158,11,.14)" : "var(--emdim)",
+          remaining: over ? m2(spent - cap) + " over" : m2(cap - spent) + " left",
+        };
+      }),
+
+      goalSuggestions: [
+        { title:"Raise the grocery cap to $720", change:"+$70",
+          body:"You've gone over three months running and the spend is stable, not drifting. A realistic cap beats a cap you ignore." },
+        { title:"Lower dining out to $260", change:"−$90",
+          body:"Four months under $250. Tightening the cap here offsets the grocery increase exactly." },
+        { title:"Add a cap for Bills & Utilities", change:"$500",
+          body:"$486 average over six months with almost no variance — an easy one to lock in and forget." },
+      ],
+
+      patterns: [
+        { icon:"#s-tup", color:"#F59E0B", tint:"rgba(245,158,11,.16)",
+          title:"Weekend groceries cost 34% more per trip",
+          body:"Sat/Sun runs average $118 vs $88 on weekdays across the last 90 days." },
+        { icon:"#s-repeat", color:"#6366F1", tint:"rgba(99,102,241,.16)",
+          title:"Two streaming services, one household",
+          body:"Netflix and Crave both renew monthly; Crave hasn't had a charge pattern matching use since June." },
+        { icon:"#s-coffee", color:"#d97706", tint:"rgba(217,119,6,.16)",
+          title:"Coffee is creeping up",
+          body:"$64 → $79 → $92 over three months, all weekday mornings before 9am." },
+      ],
+
+      reviewRows: [
+        ["Sep 11","SQ *THE BEAN COUNTER WHITBY ON",-14.80,"cafe",62],
+        ["Sep 06","PAYPAL *TRANSFER 4029357733",-89.00,"money_transfer",54],
+        ["Aug 29","AMZN MKTP CA*8K21LP3E3",-212.44,"shopping",71],
+        ["Aug 24","IDP*LANGLEY HOLDINGS INC",-340.00,"other",38],
+        ["Aug 19","E-TRANSFER RECEIVED J. PATEL",480.00,"money_transfer",76],
+      ].map(([date, raw, amt, k, conf]) => ({
+        date, raw, cat: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: (amt > 0 ? "+" : "−") + m2(amt),
+        conf: conf + "%",
+        confColor: conf >= 75 ? "var(--em)" : conf >= 55 ? "var(--warn)" : "var(--bad)",
+        rowBg: conf < 55 ? "rgba(239,68,68,.04)" : "transparent",
+        okLabel: conf >= 75 ? "Accept" : "Confirm",
+        okBg: conf >= 75 ? "var(--emdim)" : "var(--em)",
+        okFg: conf >= 75 ? "var(--em)" : "#04140E",
+      })),
+
+      imports: [
+        ["cibc-dividend-2026-09.pdf","CIBC Dividend Platinum","63 rows","Review",3,"just now"],
+        ["amex-cobalt-2026-09.csv","Amex Cobalt","41 rows","Saved",0,"2 days ago"],
+        ["scotia-chequing-aug.xlsx","Scotiabank Preferred","88 rows","Saved",0,"Sep 4"],
+        ["scotia-visa-2026-08.pdf","Scotia Visa Infinite","37 rows","Saved",0,"Sep 2"],
+      ].map(([file, account, rows, status, pending, when]) => ({
+        file, account, rows, status, when,
+        color: pending ? "var(--warn)" : "var(--em)",
+        tint: pending ? "rgba(245,158,11,.14)" : "var(--emdim)",
+      })),
+
+      projection: [
+        ["OCT",8400],["NOV",11240],["DEC",12180],["JAN",15020],
+        ["FEB",16610],["MAR",20140],["APR",22980],
+      ].map(([label, v]) => ({
+        label,
+        value: "$" + Math.round(v / 1000) + "k",
+        h: Math.round(v / 22980 * 110) + "px",
+        color: v >= 20000 ? "var(--em)" : label === "DEC" || label === "FEB" ? "var(--warn)" : "var(--ink3)",
+        labelColor: v >= 20000 ? "var(--em)" : "var(--ink3)",
+      })),
+
+      levers: [
+        { icon:"#s-cart", color:"#22C55E", tint:"rgba(34,197,94,.16)",
+          text:"Hold groceries at $650 through the holidays instead of the usual December drift.", gain:"+$840" },
+        { icon:"#s-card", color:"#F59E0B", tint:"rgba(245,158,11,.16)",
+          text:"Clear the Amex balance in October rather than carrying it to February.", gain:"+$214" },
+      ],
+
+      starters: [
+        { text:"What did I spend on the Amex last cycle vs the one before?" },
+        { text:"Show me every transaction over $200 this quarter." },
+        { text:"Which category has grown fastest since January?" },
+        { text:"How much do my subscriptions cost me a year?" },
+        { text:"If I move $500/mo to the TFSA, what breaks?" },
+        { text:"Am I on track for the March car down payment?" },
+      ],
+
+      threads: [
+        { title:"Am I on track for the March car down payment?", when:"now" },
+        { title:"Why is September higher than August?", when:"2 hours ago" },
+        { title:"Which subscriptions haven't I used?", when:"yesterday" },
+        { title:"Amex vs Visa — which do I pay first?", when:"Sep 12" },
+      ],
+
+      mobileAccounts: ACCOUNTS.slice(0, 4).map((x) => ({
+        name: x.name, mask: x.mask, icon: x.icon, color: x.color, tint: x.color + "22",
+        balance: (x.balance < 0 ? "−" : "") + m0(x.balance),
+        balColor: x.balance < 0 ? "var(--bad)" : "var(--ink)",
+      })),
+
+      mobileTabs: [
+        ["#s-dash","Home",true],["#s-bank","Accounts",false],
+        ["#s-receipt","Activity",false],["#s-spark","Chanakya",false],
+      ].map(([icon, label, active]) => ({ icon, label, color: active ? "var(--em)" : "var(--ink3)" })),
+
+      mobileTabsChat: [
+        ["#s-dash","Home",false],["#s-bank","Accounts",false],
+        ["#s-receipt","Activity",false],["#s-spark","Chanakya",true],
+      ].map(([icon, label, active]) => ({ icon, label, color: active ? "var(--em)" : "var(--ink3)" })),
+
+      mobileCats: [
+        ["groceries", 412.88], ["food_dining", 286.40],
+        ["transport", 241.19], ["entertainment", 186.16],
+      ].map(([k, amt]) => ({
+        label: C[k].l, icon: C[k].i, color: C[k].c, tint: C[k].c + "22",
+        amount: m2(amt), w: Math.round(amt / 412.88 * 100) + "%",
+      })),
+
+      mobileChips: [
+        { text: "What if I put it on the Amex instead?" },
+        { text: "How many times have I eaten out this month?" },
+      ],
+
+      suggestions: [
+        { text:"If I keep this pace, what's my December cash position?" },
+        { text:"Which subscriptions have I not used in 60 days?" },
+        { text:"Should I pay the Amex or the Visa first?" },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>

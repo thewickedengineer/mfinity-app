@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
-import { Sidebar } from "@/components/sidebar";
 import { Providers } from "@/components/providers";
+import { AppShell } from "@/components/app-shell";
+import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { auth } from "@/lib/auth";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "mFinity - Your personal finance buddy",
-  description: "Take control of your financial future with smart tracking and insights",
+  title: "mFinity — AI Finance OS",
+  description: "Your accounts, spending and portfolio in one place.",
 };
 
 export const viewport: Viewport = {
@@ -19,18 +21,22 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const session = await auth();
+  const [session, cookieStore] = await Promise.all([auth(), cookies()]);
   const isAuthed = !!session?.user;
 
+  // Rendered server-side so the first paint is already the right palette and
+  // the client has nothing to correct.
+  const theme = parseTheme(cookieStore.get(THEME_COOKIE)?.value);
+
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex" style={{ background: "var(--background)" }}>
-        <Providers session={session}>
-          {isAuthed && <Sidebar />}
-          {/* pt-14 offsets the mobile top bar (h-14); removed on lg where sidebar is fixed left */}
-          <main className={isAuthed ? "flex-1 lg:ml-64 min-h-screen pt-14 lg:pt-0" : "flex-1 min-h-screen"}>
-            {children}
-          </main>
+    <html
+      lang="en"
+      data-theme={theme}
+      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+    >
+      <body className="min-h-full" style={{ background: "var(--bg)" }}>
+        <Providers session={session} theme={theme}>
+          {isAuthed ? <AppShell>{children}</AppShell> : <main className="min-h-screen">{children}</main>}
         </Providers>
       </body>
     </html>

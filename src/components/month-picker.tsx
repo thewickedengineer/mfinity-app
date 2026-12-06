@@ -1,45 +1,48 @@
 "use client";
 
-import { ChevronLeft, ChevronRight, Calendar } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { monthLabelShort } from "@/lib/utils";
 
 interface MonthPickerProps {
   month: string; // YYYY-MM
   onChange: (month: string) => void;
 }
 
+/** Header month cursor: chevrons flanking a mono SEP 2026 label. */
 export function MonthPicker({ month, onChange }: MonthPickerProps) {
   const [year, m] = month.split("-").map(Number);
-  const date = new Date(year, m - 1);
-  const label = date.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 
   function shift(delta: number) {
     const d = new Date(year, m - 1 + delta);
-    const newMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;
-    onChange(newMonth);
+    onChange(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`);
   }
 
   return (
     <div
-      className="flex items-center gap-1 rounded-xl px-2 py-1.5"
-      style={{ background: "var(--card)", border: "1px solid var(--border)" }}
+      className="flex items-center gap-0.5 rounded-[9px] p-[3px]"
+      style={{ background: "var(--panel)", border: "1px solid var(--line)" }}
     >
       <button
         onClick={() => shift(-1)}
-        className="p-1.5 rounded-lg transition-colors hover:opacity-70"
-        style={{ color: "var(--muted)" }}
+        aria-label="Previous month"
+        className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md transition-colors duration-150 sm:min-h-0 sm:min-w-0 sm:p-1"
+        style={{ color: "var(--ink2)" }}
       >
-        <ChevronLeft className="w-4 h-4" />
+        <ChevronLeft style={{ width: 15, height: 15 }} />
       </button>
-      <div className="flex items-center gap-2 px-3 min-w-[160px] justify-center">
-        <Calendar className="w-4 h-4" style={{ color: "var(--primary)" }} />
-        <span className="text-sm font-semibold" style={{ color: "var(--foreground)" }}>{label}</span>
-      </div>
+      <span
+        className="mf-num min-w-[76px] text-center text-[12.5px] font-semibold tracking-[.02em]"
+        style={{ color: "var(--ink)" }}
+      >
+        {monthLabelShort(month)}
+      </span>
       <button
         onClick={() => shift(1)}
-        className="p-1.5 rounded-lg transition-colors hover:opacity-70"
-        style={{ color: "var(--muted)" }}
+        aria-label="Next month"
+        className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-md transition-colors duration-150 sm:min-h-0 sm:min-w-0 sm:p-1"
+        style={{ color: "var(--ink2)" }}
       >
-        <ChevronRight className="w-4 h-4" />
+        <ChevronRight style={{ width: 15, height: 15 }} />
       </button>
     </div>
   );

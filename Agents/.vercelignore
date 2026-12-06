@@ -1,0 +1,9 @@
+# Uploaded to Vercel: the Dockerfile and what it COPYs. Never the local venv
+# (~350 MB), caches, statements or env files.
+.venv/
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+.env*
+*.pdf
+compose.yaml

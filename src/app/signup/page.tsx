@@ -3,24 +3,30 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Loader2, Eye, EyeOff, AlertCircle, CheckCircle2 } from "lucide-react";
-import { FinityIconStatic } from "@/components/finity-logo";
+import { AlertCircle } from "lucide-react";
+import { AuthLayout, AuthHeading, AuthFooterLink } from "@/components/auth/auth-layout";
+import { Field, PasswordField, SubmitButton, Banner } from "@/components/auth/auth-field";
+import { ProgressBar } from "@/components/ui/bits";
 
-
-const features = [
-  "Track every cent automatically",
-  "Get smart spending insights",
-  "Plan and achieve goals",
-  "Bank-level security",
+const FEATURES = [
+  "Import PDF, CSV or XLSX from any bank",
+  "Transactions categorised on the way in",
+  "Net worth, cycles and recurring costs tracked",
+  "Free while you're setting things up",
 ];
+
+const STRENGTH = [
+  { label: "", color: "var(--line)", pct: 0 },
+  { label: "Weak", color: "var(--bad)", pct: 33 },
+  { label: "Fair", color: "var(--warn)", pct: 66 },
+  { label: "Strong", color: "var(--em)", pct: 100 },
+] as const;
 
 export default function SignupPage() {
   const router = useRouter();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const [error, setError] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -38,19 +44,14 @@ export default function SignupPage() {
     return true;
   }
 
-  const passwordStrength =
-    password.length === 0 ? 0 :
-    password.length < 6 ? 1 :
-    password.length < 8 ? 2 : 3;
-
-  const strengthLabel = ["", "Weak", "Fair", "Strong"][passwordStrength];
-  const strengthColor = ["", "#ef4444", "#f59e0b", "#10b981"][passwordStrength];
+  const strength = STRENGTH[
+    password.length === 0 ? 0 : password.length < 6 ? 1 : password.length < 8 ? 2 : 3
+  ];
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!name.trim()) { setError("Please enter your name."); return; }
-    const emailOk = validateEmail();
-    if (!emailOk) return;
+    if (!validateEmail()) return;
     if (password.length < 8) { setError("Password must be at least 8 characters."); return; }
     if (!agreed) { setError("Please agree to the Terms of Service and Privacy Policy."); return; }
 
@@ -71,17 +72,9 @@ export default function SignupPage() {
         return;
       }
 
-      const result = await signIn("credentials", {
-        email: email.trim(),
-        password,
-        redirect: false,
-      });
-
-      if (result?.ok) {
-        router.replace("/");
-      } else {
-        router.replace("/login");
-      }
+      // Credentials are valid at this point, so redirect:false is safe here.
+      const result = await signIn("credentials", { email: email.trim(), password, redirect: false });
+      router.replace(result?.ok ? "/" : "/login");
     } catch {
       setError("Network error. Please try again.");
       setLoading(false);
@@ -89,193 +82,73 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="min-h-screen flex">
-      {/* Left panel */}
-      <div
-        className="hidden lg:flex flex-col justify-between w-[45%] p-12"
-        style={{
-          background: "linear-gradient(150deg, #0c1a2e 0%, #0d2a3d 55%, #0a2e38 100%)",
-        }}
-      >
-        {/* Logo */}
-        <div className="flex items-center gap-3">
-          <FinityIconStatic size={48} variant="dark" />
-          <span className="text-2xl font-bold text-white tracking-tight">mFinity</span>
-        </div>
+    <AuthLayout
+      headline={<>Start with a<br />single statement.</>}
+      features={FEATURES}
+    >
+      <AuthHeading title="Create your account" sub="No card needed. Import a statement and see where you stand." />
 
-        {/* Hero */}
+      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+        <Field
+          label="Name"
+          autoComplete="name"
+          placeholder="Your name"
+          value={name}
+          onChange={(v) => { setName(v); if (error) setError(""); }}
+        />
+
+        <Field
+          label="Email address"
+          type="email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(v) => { setEmail(v); if (emailError) setEmailError(""); if (error) setError(""); }}
+          onBlur={validateEmail}
+          error={emailError}
+        />
+
         <div>
-          <h1 className="text-4xl font-bold text-white leading-tight mb-8">
-            Take control of your<br />financial future.
-          </h1>
-          <ul className="space-y-4 mb-10">
-            {features.map((f) => (
-              <li key={f} className="flex items-center gap-3">
-                <CheckCircle2 className="w-5 h-5 flex-shrink-0" style={{ color: "#10b981" }} />
-                <span className="text-white/80 text-sm">{f}</span>
-              </li>
-            ))}
-          </ul>
-
-          {/* Testimonial */}
-          <div
-            className="rounded-2xl p-6"
-            style={{ background: "rgba(255,255,255,0.07)", backdropFilter: "blur(8px)" }}
-          >
-            <p className="text-white/80 text-sm leading-relaxed mb-3">
-              &ldquo;mFinity helped me save over $5,000 in just six months. It&apos;s a game-changer!&rdquo;
-            </p>
-            <p className="text-white text-sm font-semibold">- Drashti T.</p>
-          </div>
-        </div>
-
-        <p className="text-white/30 text-xs">© 2026 mFinity. All rights reserved.</p>
-      </div>
-
-      {/* Right panel */}
-      <div className="flex-1 flex items-center justify-center p-8 bg-white">
-        <div className="w-full max-w-[420px]">
-          {/* Logo */}
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <FinityIconStatic size={48} variant="light" />
-            <span className="text-2xl font-bold" style={{ color: "#1e3a5f" }}>mFinity</span>
-          </div>
-
-          <h2 className="text-2xl font-bold text-center mb-1" style={{ color: "#0d1629" }}>
-            Create your account
-          </h2>
-          <p className="text-center text-sm mb-8" style={{ color: "#64748b" }}>
-            Sign up to start managing your finances smarter.
-          </p>
-
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold" style={{ color: "#0f172a" }}>Full Name</label>
-              <input
-                type="text"
-                autoComplete="name"
-                placeholder="e.g., Jane Doe"
-                value={name}
-                onChange={(e) => { setName(e.target.value); if (error) setError(""); }}
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
-                style={{ border: "1.5px solid #e2e8f0", color: "#0f172a", background: "#fff" }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = "#10b981")}
-                onBlur={(e) => (e.currentTarget.style.borderColor = "#e2e8f0")}
-              />
+          <PasswordField
+            label="Password"
+            autoComplete="new-password"
+            value={password}
+            onChange={(v) => { setPassword(v); if (error) setError(""); }}
+          />
+          {password.length > 0 && (
+            <div className="mt-2 flex items-center gap-2.5">
+              <ProgressBar value={strength.pct} height={3} color={strength.color} />
+              <span className="shrink-0 text-[10.5px] font-semibold" style={{ color: strength.color }}>
+                {strength.label}
+              </span>
             </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold" style={{ color: "#0f172a" }}>Email Address</label>
-              <input
-                type="email"
-                autoComplete="email"
-                placeholder="e.g., jane@example.com"
-                value={email}
-                onChange={(e) => { setEmail(e.target.value); if (emailError) setEmailError(""); if (error) setError(""); }}
-                onBlur={validateEmail}
-                className="w-full px-4 py-3 rounded-xl text-sm outline-none transition-all"
-                style={{ border: `1.5px solid ${emailError ? "#ef4444" : "#e2e8f0"}`, color: "#0f172a", background: "#fff" }}
-                onFocus={(e) => (e.currentTarget.style.borderColor = emailError ? "#ef4444" : "#10b981")}
-              />
-              {emailError && (
-                <p className="flex items-center gap-1.5 text-xs" style={{ color: "#ef4444" }}>
-                  <AlertCircle className="w-3.5 h-3.5 flex-shrink-0" />
-                  {emailError}
-                </p>
-              )}
-            </div>
-
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold" style={{ color: "#0f172a" }}>Password</label>
-              <div className="relative">
-                <input
-                  type={showPassword ? "text" : "password"}
-                  autoComplete="new-password"
-                  placeholder="Strong"
-                  value={password}
-                  onChange={(e) => { setPassword(e.target.value); if (error) setError(""); }}
-                  className="w-full px-4 py-3 pr-12 rounded-xl text-sm outline-none transition-all"
-                  style={{ border: "1.5px solid #e2e8f0", color: "#0f172a", background: "#fff" }}
-                  onFocus={(e) => (e.currentTarget.style.borderColor = "#10b981")}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = "#e2e8f0")}
-                />
-                <button
-                  type="button"
-                  tabIndex={-1}
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg"
-                  style={{ color: "#94a3b8" }}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-              {password.length > 0 && (
-                <div className="space-y-1">
-                  <div className="flex gap-1">
-                    {[1, 2, 3].map((i) => (
-                      <div
-                        key={i}
-                        className="flex-1 h-1 rounded-full transition-all"
-                        style={{ background: i <= passwordStrength ? strengthColor : "#e2e8f0" }}
-                      />
-                    ))}
-                  </div>
-                  <p className="text-xs" style={{ color: strengthColor }}>{strengthLabel}</p>
-                </div>
-              )}
-              <p className="text-xs" style={{ color: "#94a3b8" }}>
-                Must be at least 8 characters, include a number and symbol.
-              </p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <input
-                id="agree"
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => { setAgreed(e.target.checked); if (error) setError(""); }}
-                className="w-4 h-4 rounded cursor-pointer"
-                style={{ accentColor: "#10b981" }}
-              />
-              <label htmlFor="agree" className="text-xs cursor-pointer" style={{ color: "#64748b" }}>
-                I agree to the{" "}
-                <span className="underline" style={{ color: "#10b981" }}>Terms of Service</span>
-                {" "}and{" "}
-                <span className="underline" style={{ color: "#10b981" }}>Privacy Policy</span>
-              </label>
-            </div>
-
-            {error && (
-              <div
-                className="flex items-center gap-2.5 px-4 py-3 rounded-xl text-sm"
-                style={{ background: "#fef2f2", color: "#ef4444", border: "1px solid #fecaca" }}
-              >
-                <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                {error}
-              </div>
-            )}
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3.5 rounded-xl text-sm font-semibold text-white flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-              style={{
-                background: loading ? "#94a3b8" : "linear-gradient(135deg,#10b981,#059669)",
-                cursor: loading ? "not-allowed" : "pointer",
-              }}
-            >
-              {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Creating account…</> : "Sign Up"}
-            </button>
-          </form>
-
-          <p className="text-center text-sm mt-5" style={{ color: "#64748b" }}>
-            Already have an account?{" "}
-            <Link href="/login" className="font-semibold hover:underline" style={{ color: "#10b981" }}>
-              Login
-            </Link>
+          )}
+          <p className="mt-1.5 text-[10.5px]" style={{ color: "var(--ink3)" }}>
+            At least 8 characters.
           </p>
         </div>
-      </div>
-    </div>
+
+        <label className="flex cursor-pointer items-start gap-2.5">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => { setAgreed(e.target.checked); if (error) setError(""); }}
+            className="mt-0.5 h-3.5 w-3.5 shrink-0 cursor-pointer"
+            style={{ accentColor: "var(--em)" }}
+          />
+          <span className="text-[11.5px] leading-[1.5]" style={{ color: "var(--ink2)" }}>
+            I agree to the Terms of Service and Privacy Policy.
+          </span>
+        </label>
+
+        {error && (
+          <Banner tone="bad" icon={<AlertCircle style={{ width: 13, height: 13 }} />}>{error}</Banner>
+        )}
+
+        <SubmitButton loading={loading} loadingLabel="Creating account…">Create account</SubmitButton>
+      </form>
+
+      <AuthFooterLink prompt="Already have an account?" href="/login" label="Sign in" />
+    </AuthLayout>
   );
 }
