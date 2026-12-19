@@ -49,6 +49,11 @@ The Next.js app has no test suite. Verify app changes by running `npm run build`
 - **All queries in `store.ts`** — this is the single DB access layer. Pages call `store.ts` functions; API routes call `store.ts` functions.
 - **Multi-user scoping**: every query filters by `user_id`. Admin user (`is_admin = true`) sees all data. The seeded admin credentials are `admin` / `thewickedengineer`.
 - **Duplicate transactions**: a row can only duplicate one *already saved* from an earlier statement, never another row of its own. `findAlreadyAdded()` matches on `(date, description, amount, type, account_name, user_id)` and counts, so one saved match accounts for one row. The review screen marks matches and leaves them out unless the user includes them; saving itself never skips a row.
+- **Account details editing** (`PATCH /api/accounts/[id]`, `updateAccountDetails`) accepts only
+  `name`, `type`, `institution`, `cardName`; everything else comes from statements. An account keeps
+  its id when renamed, and transactions / uploads / statement documents refer to it by name and type,
+  so a rename or retype is carried onto them in the same transaction. Never derive an account id
+  from its name — use `resolveAccountId()`. Investment ↔ banking type changes are refused.
 - **Added for the UI rework**: `accounts` gained `institution, mask, credit_limit, statement_close_date, payment_due_date, minimum_payment, interest_rate`; `transactions` gained `confidence, needs_review`; new tables `balance_snapshots` (net-worth history behind the Overview sparkline, written on every confirm) and `category_goals` (monthly caps behind Goals).
 
 ### Statement Queue
@@ -117,10 +122,11 @@ Otherwise the in-process path runs, two stages:
 
 **Statement header → `accounts`.** `parsePDFWithMistral` returns a `StatementSummary` alongside
 the rows: `bankName`, `accountNumber`, `statementStartDate`/`statementEndDate`,
-`previousBalance`, `closingBalance`, and — credit cards only — `creditLimit`, `minimumPayment`,
+`previousBalance`, `closingBalance`, and — credit cards only — `cardName` (product name, e.g.
+"Passport Visa Infinite"), `creditLimit`, `minimumPayment`,
 `paymentDueDate`, `statementCloseDate`, `interestRate`. They are stored on the
 document as `StatementFacts`, shown on the review screen, and `saveReviewedStatement` maps them
-onto `accounts.institution / mask / credit_limit / minimum_payment / payment_due_date /
+onto `accounts.institution / card_name / mask / credit_limit / minimum_payment / payment_due_date /
 statement_close_date / interest_rate`. That is what populates the utilisation bar, the 30%
 marker, the due-date strip and the "This cycle" panel.
 
@@ -128,7 +134,7 @@ Two safeguards worth knowing:
 
 - **Every header field has a label-scan fallback** over the raw OCR markdown
   (`findAmountNearLabel` / `findDateNearLabel` / `findRateNearLabel`), used only when the
-  structuring model returned nothing. The scans are label-anchored and exclude near-miss labels —
+  structuring model returned nothing (except `bankName` and `cardName`, which have no label to anchor on). The scans are label-anchored and exclude near-miss labels —
   "available credit" is not the credit limit, the cash-advance rate is not the purchase APR.
   `statementEndDate` deliberately has **no** fallback: a "statement period" line carries two
   dates and a scan would as happily return the period's start.

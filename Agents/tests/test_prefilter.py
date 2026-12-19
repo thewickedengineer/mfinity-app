@@ -43,6 +43,16 @@ def test_keeps_rows_headers_labels_and_wrapped_lines():
     assert d.filtered and d.txn_lines == 3 and d.sent_chars < d.raw_chars * 0.4
 
 
+def test_card_name_below_the_top_lines_is_kept_on_cards():
+    card = [page(1,
+                 "NORTHWIND BANK", "Jane Q Customer", "1 Example Street", "Toronto ON",
+                 *["Northwind marketing paragraph about offers that is not needed at all, really."] * 6,
+                 "Northwind Cash Back Visa Infinite",
+                 "Oct 02  GROCER 114                 84.21")]
+    assert "Cash Back Visa Infinite" in prefilter.build(card, "credit_card").text
+    assert "Cash Back Visa Infinite" not in prefilter.build(card, "chequing").text
+
+
 def test_value_below_its_label_is_kept():
     assert "$3,925.82" in prefilter.build(CHEQUING, "chequing").text
 

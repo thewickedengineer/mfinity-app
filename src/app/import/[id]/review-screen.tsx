@@ -164,6 +164,7 @@ export function ReviewScreen({
             sub={[
               ACCOUNT_TYPE_LABELS[doc.accountType],
               facts.institution,
+              facts.cardName,
               facts.mask && `•••• ${facts.mask}`,
             ].filter(Boolean).join(" · ")}
           />
@@ -237,8 +238,8 @@ export function ReviewScreen({
             </AutoGrid>
             {missingCardFacts.length > 0 && (
               <p className="mt-2.5 text-[11.5px]" style={{ color: "var(--ink3)" }}>
-                Not found on this statement: {missingCardFacts.join(", ")}. Saving still works — add
-                them by hand on the account afterwards.
+                Not found on this statement: {missingCardFacts.join(", ")}. Saving still works — the next
+                statement that prints them fills them in.
               </p>
             )}
           </div>

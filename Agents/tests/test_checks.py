@@ -67,6 +67,13 @@ def test_finalize_masks_and_strips_card_fields_off_chequing():
     assert out["creditLimit"] is None and out["paymentDueDate"] is None
 
 
+def test_finalize_keeps_card_name_on_cards_only():
+    ext = copy.deepcopy(EXPECTED)
+    ext["accountSummary"]["cardName"] = "Northwind Cash Back Visa"
+    assert finalize(copy.deepcopy(ext), "credit_card")["accountSummary"]["cardName"] == "Northwind Cash Back Visa"
+    assert finalize(ext, "chequing")["accountSummary"]["cardName"] is None
+
+
 def test_short_account_number_is_dropped_not_padded():
     ext = copy.deepcopy(EXPECTED)
     ext["accountSummary"]["accountNumber"] = "21"

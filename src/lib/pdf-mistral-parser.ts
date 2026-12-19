@@ -81,6 +81,7 @@ const TRANSACTION_SCHEMA = `{
     "accountHolder": "string or null",
     "accountNumber": "last 4 digits or null",
     "bankName": "issuing bank or brokerage, e.g. Scotiabank / TD / American Express, or null",
+    "cardName": "credit cards only: the card's product name, e.g. Passport Visa Infinite / Cobalt / Cash Back Mastercard, or null",
     "statementPeriod": "e.g. Jan 2026 - Mar 2026 or null",
     "statementStartDate": "YYYY-MM-DD of the first day of the statement period, or null",
     "statementEndDate": "YYYY-MM-DD of the last day of the statement period, or null",
@@ -143,7 +144,8 @@ function buildExtractionPrompt(
 - accountSummary.statementEndDate: the last date of the statement period in YYYY-MM-DD format.
 - accountSummary.statementStartDate: the first date of the statement period in YYYY-MM-DD format.
 - accountSummary.accountNumber: the last 4 digits of the account or card number only — never the full number.
-- accountSummary.bankName: the issuing institution as printed on the statement ("Scotiabank", "TD Canada Trust", "American Express"). Do not invent one from the account holder's name.
+- accountSummary.bankName: the issuing institution as printed on the statement ("Scotiabank", "TD Canada Trust", "American Express"). Look at the logo text, the header, the return address and the fine print. Do not invent one from the account holder's name.
+- accountSummary.cardName: CREDIT CARDS ONLY — the card's product name as printed, usually beside the logo or in the page header ("Scotiabank Passport Visa Infinite", "American Express Cobalt Card", "TD Cash Back Visa Infinite", "Tangerine Money-Back Credit Card"). Drop the account holder's name and the card number. null when no product name is printed, and always null for chequing/savings.
 - CREDIT CARD STATEMENTS ONLY — these five fields drive the utilisation bar, the payment panel and the billing-cycle strip. Scan the whole document, including the payment-summary box on page 1 and any fine print:
   - accountSummary.creditLimit: labelled "Credit Limit", "Total Credit Limit", "Credit Line". A positive number. Do NOT use "Available Credit" — that is the limit minus the balance.
   - accountSummary.paymentDue: the FULL amount to pay by the due date, as printed: "Payment Due", "Amount Due", "Total Amount Due", "Balance Due", "Statement Balance". NOT the minimum payment. null when the statement prints only a New Balance.
@@ -259,6 +261,8 @@ export interface StatementSummary {
   accountNumber?: string;
   /** Issuing institution — populates `accounts.institution`. */
   bankName?: string;
+  /** Credit cards only: product name, e.g. "Passport Visa Infinite" — populates `accounts.card_name`. */
+  cardName?: string;
   statementPeriod?: string;
   statementStartDate?: string;
   statementEndDate?: string;
@@ -458,6 +462,13 @@ function isoDateString(value: unknown): string | undefined {
   return /^\d{4}-\d{2}-\d{2}$/.test(trimmed) ? trimmed : parseStatementDate(trimmed);
 }
 
+/** A printed name. Models sometimes answer "null" or "N/A" as a string. */
+function text(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const t = value.trim().replace(/\s+/g, " ");
+  return t && !/^(null|none|n\/?a|unknown)$/i.test(t) ? t.slice(0, 120) : undefined;
+}
+
 /** Statements print full card numbers; only the last four are ever displayed. */
 function lastFourDigits(value: unknown): string | undefined {
   if (typeof value !== "string" && typeof value !== "number") return undefined;
@@ -530,7 +541,7 @@ export function normalizeStatement(
     accountSummary: {
       accountHolder:    summary.accountHolder   as string | undefined,
       accountNumber:    lastFourDigits(summary.accountNumber),
-      bankName:         (summary.bankName as string | undefined)?.trim() || undefined,
+      bankName:         text(summary.bankName),
       statementPeriod:  summary.statementPeriod as string | undefined,
       statementStartDate: isoDateString(summary.statementStartDate),
       statementEndDate,
@@ -540,6 +551,7 @@ export function normalizeStatement(
       // Card-cycle fields: only meaningful on a credit-card statement, and a
       // stray "credit limit" on a chequing statement would corrupt the
       // utilisation bar, so they are not read at all for other account types.
+      cardName:         isCard ? text(summary.cardName) : undefined,
       creditLimit:      isCard ? amount("creditLimit", CREDIT_LIMIT_LABELS) : undefined,
       // No label scan: "Payment Due" sits beside the minimum and the date on
       // most statements, and the closing balance is the right fallback anyway.

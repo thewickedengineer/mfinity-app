@@ -130,6 +130,8 @@ export async function ensureSchema() {
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS payment_due_date DATE`;
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS minimum_payment NUMERIC(18,2)`;
   await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS interest_rate NUMERIC(6,3)`;
+  // The card's product name as printed on the statement, e.g. "Passport Visa Infinite".
+  await sql`ALTER TABLE accounts     ADD COLUMN IF NOT EXISTS card_name TEXT`;
 
   // Categorisation confidence drives the import review queue and the
   // "needs review" flag chip on Transactions.

@@ -56,6 +56,14 @@ LABEL_LOOKAHEAD = 2      # a summary box often puts the value under its label
 MAX_BARE_LABEL_CHARS = 70  # longer than this, single-spaced, with no amount = a sentence
 APR_WORDS = ("purchase", "annual interest", "apr", "annual percentage")
 TOP_LINES = 4            # issuer and holder; account number and period are caught as labels
+# The card's product name ("Passport Visa Infinite") is often printed below the
+# top lines, beside the logo or over the payment box. Short page-1 lines that
+# name a network or card tier are kept on credit-card statements.
+CARD_NAME_WORDS = re.compile(
+    r"\b(visa|master\s?card|amex|american express|infinite|world elite|cash\s?back|rewards?|card)\b",
+    re.IGNORECASE,
+)
+MAX_CARD_NAME_CHARS = 70
 CLUSTER_GAP = 8          # more non-row lines than this between rows starts a new table
 MIN_TXN_LINES = 1
 
@@ -156,6 +164,9 @@ def filter_lines(lines: list[str], account_type: str, *, first_page: bool) -> tu
     if first_page:
         nonblank = [i for i, l in enumerate(lines) if l.strip()]
         keep.update(nonblank[:TOP_LINES])
+        if account_type == "credit_card":
+            keep.update(i for i in nonblank
+                        if len(lines[i].strip()) <= MAX_CARD_NAME_CHARS and CARD_NAME_WORDS.search(lines[i]))
 
     kept = [lines[i] for i in sorted(keep) if lines[i].strip()]
     return kept, len(rows)

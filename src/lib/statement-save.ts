@@ -1,6 +1,6 @@
 import {
   addHoldings, commitReview, getAccountById, propagateRecurring, recordBalanceSnapshot,
-  updateAccountMeta, upsertAccount,
+  resolveAccountId, updateAccountMeta, upsertAccount,
 } from "./store";
 import { statementTotals } from "./aggregates";
 import type {
@@ -11,7 +11,7 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 type StatementMeta = Pick<
   Account,
-  "institution" | "mask" | "creditLimit" | "statementCloseDate"
+  "institution" | "cardName" | "mask" | "creditLimit" | "statementCloseDate"
   | "paymentDue" | "paymentDueDate" | "minimumPayment" | "interestRate"
 >;
 
@@ -38,6 +38,7 @@ function statementMeta(facts: StatementFacts, accountType: AccountType): Stateme
 
   return {
     ...meta,
+    cardName: text(facts.cardName),
     creditLimit: positive(facts.creditLimit),
     statementCloseDate: date(facts.statementCloseDate),
     paymentDueDate: date(facts.paymentDueDate),
@@ -67,7 +68,8 @@ export async function saveReviewedStatement(
   userId: string
 ): Promise<SaveCounts> {
   const { facts } = reviewed;
-  const accountId = doc.accountName.toLowerCase().replace(/\s+/g, "-");
+  // By name, not slug: a renamed account keeps its original id.
+  const accountId = await resolveAccountId(doc.accountName, userId);
   const meta = statementMeta(facts, doc.accountType);
 
   const upload = (transactionCount: number, periodStart: string, periodEnd: string): Upload => ({
@@ -134,9 +136,9 @@ export async function saveReviewedStatement(
     // batch gets reviewed in any order — but it can fill in what's missing.
     if (!current) {
       const account = await getAccountById(accountId, userId, false);
-      const { institution, mask, creditLimit, interestRate } = meta;
+      const { institution, cardName, mask, creditLimit, interestRate } = meta;
       const missing = Object.fromEntries(
-        Object.entries({ institution, mask, creditLimit, interestRate })
+        Object.entries({ institution, cardName, mask, creditLimit, interestRate })
           .filter(([k, v]) => v !== undefined && account?.[k as keyof Account] === undefined)
       );
       if (account && Object.keys(missing).length > 0) await updateAccountMeta(accountId, missing, userId, false);

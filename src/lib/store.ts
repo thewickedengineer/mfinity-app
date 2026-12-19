@@ -434,7 +434,7 @@ export async function recalculateAllAccountBalances(userId: string, isAdmin: boo
 type AccountRow = {
   id: string; name: string; type: string; balance: string;
   currency: string; balance_date: string | null;
-  institution: string | null; mask: string | null;
+  institution: string | null; card_name: string | null; mask: string | null;
   credit_limit: string | null; statement_close_date: Date | string | null;
   payment_due: string | null; payment_due_date: Date | string | null; minimum_payment: string | null;
   interest_rate: string | null;
@@ -458,6 +458,7 @@ function rowToAccount(r: AccountRow): Account {
     currency: r.currency,
     balanceDate: r.balance_date ?? undefined,
     institution: r.institution ?? undefined,
+    cardName: r.card_name ?? undefined,
     mask: r.mask ?? undefined,
     creditLimit: r.credit_limit !== null ? parseFloat(r.credit_limit) : undefined,
     statementCloseDate: isoDate(r.statement_close_date),
@@ -516,13 +517,13 @@ export async function upsertAccount(account: Account, userId: string): Promise<b
   const result = await sql`
     INSERT INTO accounts (
       id, name, type, balance, currency, user_id, balance_date,
-      institution, mask, credit_limit, statement_close_date,
+      institution, card_name, mask, credit_limit, statement_close_date,
       payment_due, payment_due_date, minimum_payment, interest_rate
     )
     VALUES (
       ${account.id}, ${account.name}, ${account.type}, ${account.balance},
       ${account.currency}, ${userId}, ${account.balanceDate ?? null},
-      ${account.institution ?? null}, ${account.mask ?? null},
+      ${account.institution ?? null}, ${account.cardName ?? null}, ${account.mask ?? null},
       ${account.creditLimit ?? null}, ${account.statementCloseDate ?? null},
       ${account.paymentDue ?? null}, ${account.paymentDueDate ?? null},
       ${account.minimumPayment ?? null}, ${account.interestRate ?? null}
@@ -541,6 +542,7 @@ export async function upsertAccount(account: Account, userId: string): Promise<b
           -- statement is silent, so a CSV import (which carries none of this)
           -- never blanks the card.
           institution          = COALESCE(EXCLUDED.institution,          accounts.institution),
+          card_name            = COALESCE(EXCLUDED.card_name,            accounts.card_name),
           mask                 = COALESCE(EXCLUDED.mask,                 accounts.mask),
           credit_limit         = COALESCE(EXCLUDED.credit_limit,         accounts.credit_limit),
           statement_close_date = COALESCE(EXCLUDED.statement_close_date, accounts.statement_close_date),
@@ -631,6 +633,7 @@ type UploadRow = {
 
 export interface AccountMetaPatch {
   institution?: string | null;
+  cardName?: string | null;
   mask?: string | null;
   creditLimit?: number | null;
   statementCloseDate?: string | null;
@@ -655,6 +658,7 @@ export async function updateAccountMeta(
 
   const columns: Record<string, string> = {
     institution: "institution",
+    cardName: "card_name",
     mask: "mask",
     creditLimit: "credit_limit",
     statementCloseDate: "statement_close_date",
@@ -674,6 +678,109 @@ export async function updateAccountMeta(
   }
 
   return getAccountById(accountId, userId, isAdmin);
+}
+
+/** Names that differ only in case or spacing are the same account (matches the import screen). */
+const accountKey = (name: string) => name.trim().toLowerCase().replace(/\s+/g, " ");
+
+/**
+ * The id a statement for `accountName` belongs to.
+ *
+ * An account keeps its id when renamed, so the id can't be derived from the
+ * name: look the name up first. A new account takes the name's slug, with a
+ * suffix when that id is already held — by a renamed account, or another user's
+ * (ids are global, and `upsertAccount` would otherwise write over that row).
+ */
+export async function resolveAccountId(accountName: string, userId: string): Promise<string> {
+  await ready();
+  const sql = getSql();
+  const [own] = await sql<{ id: string }[]>`
+    SELECT id FROM accounts
+    WHERE user_id = ${userId} AND lower(regexp_replace(btrim(name), '\\s+', ' ', 'g')) = ${accountKey(accountName)}
+    ORDER BY id LIMIT 1
+  `;
+  if (own) return own.id;
+
+  const base = accountName.trim().toLowerCase().replace(/\s+/g, "-");
+  const taken = new Set(
+    (await sql<{ id: string }[]>`SELECT id FROM accounts WHERE id = ${base} OR starts_with(id, ${`${base}-`})`)
+      .map((r) => r.id)
+  );
+  if (!taken.has(base)) return base;
+  for (let n = 2; ; n++) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
+}
+
+export class AccountNameTaken extends Error {}
+
+/** What the account details editor may change. */
+export interface AccountDetailsPatch {
+  name?: string;
+  type?: AccountType;
+  institution?: string | null;
+  cardName?: string | null;
+}
+
+/**
+ * Renames, re-types or relabels an account. Transactions, uploads and queued
+ * statements refer to an account by name and type rather than by id, so a
+ * change to either is carried onto them in the same transaction — otherwise the
+ * account would lose its history and its balance recalculation.
+ */
+export async function updateAccountDetails(
+  accountId: string,
+  patch: AccountDetailsPatch,
+  userId: string,
+  isAdmin: boolean
+): Promise<Account | null> {
+  await ready();
+  type Row = { id: string; name: string; type: string; institution: string | null; card_name: string | null; user_id: string | null };
+
+  // Only `tx` may be used inside: the pool holds one connection.
+  const found = await getSql().begin(async (tx) => {
+    const [acc] = isAdmin
+      ? await tx<Row[]>`SELECT id, name, type, institution, card_name, user_id FROM accounts WHERE id = ${accountId} FOR UPDATE`
+      : await tx<Row[]>`SELECT id, name, type, institution, card_name, user_id FROM accounts WHERE id = ${accountId} AND user_id = ${userId} FOR UPDATE`;
+    if (!acc) return false;
+
+    const owner = acc.user_id;
+    const name = patch.name ?? acc.name;
+    const type = patch.type ?? acc.type;
+    const institution = patch.institution === undefined ? acc.institution : patch.institution;
+    const cardName = patch.cardName === undefined ? acc.card_name : patch.cardName;
+
+    const renamed = accountKey(name) !== accountKey(acc.name);
+    if (renamed) {
+      const [clash] = await tx<{ id: string }[]>`
+        SELECT id FROM accounts
+        WHERE user_id IS NOT DISTINCT FROM ${owner} AND id <> ${acc.id}
+          AND lower(regexp_replace(btrim(name), '\\s+', ' ', 'g')) = ${accountKey(name)}
+        LIMIT 1
+      `;
+      if (clash) throw new AccountNameTaken(`You already have an account called "${name}"`);
+    }
+
+    await tx`
+      UPDATE accounts
+      SET name = ${name}, type = ${type}, institution = ${institution}, card_name = ${cardName}
+      WHERE id = ${acc.id}
+    `;
+
+    if (name !== acc.name || type !== acc.type) {
+      // Matched on the normalised old name: statements typed with different
+      // case or spacing all landed on this one account.
+      const oldKey = accountKey(acc.name);
+      for (const table of ["transactions", "uploads", "statement_documents"] as const) {
+        await tx`
+          UPDATE ${tx(table)} SET account_name = ${name}, account_type = ${type}
+          WHERE user_id IS NOT DISTINCT FROM ${owner}
+            AND lower(regexp_replace(btrim(account_name), '\\s+', ' ', 'g')) = ${oldKey}
+        `;
+      }
+    }
+    return true;
+  });
+
+  return found ? getAccountById(accountId, userId, isAdmin) : null;
 }
 
 // ── Balance snapshots ───────────────────────────────────────────────────────

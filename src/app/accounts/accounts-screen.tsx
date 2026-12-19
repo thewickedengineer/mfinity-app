@@ -157,8 +157,8 @@ function AccountCard({ account, transactions }: { account: Account; transactions
               {account.name}
             </div>
             <Mono className="text-[11px]" style={{ color: "var(--ink3)" }}>
-              {account.mask ? `•••• ${account.mask} · ` : ""}
-              {TYPE_LABEL[account.type].toLowerCase()}
+              {[isCard ? account.cardName : undefined, account.mask && `•••• ${account.mask}`, TYPE_LABEL[account.type].toLowerCase()]
+                .filter(Boolean).join(" · ")}
             </Mono>
           </div>
           <div className="shrink-0 text-right">

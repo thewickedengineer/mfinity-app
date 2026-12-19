@@ -17,7 +17,7 @@ CATEGORIES = [
 ACCOUNT_TYPES = ("chequing", "savings", "credit_card", "investment")
 
 CARD_ONLY_FIELDS = (
-    "creditLimit", "paymentDue", "minimumPayment", "paymentDueDate", "statementCloseDate", "interestRate",
+    "cardName", "creditLimit", "paymentDue", "minimumPayment", "paymentDueDate", "statementCloseDate", "interestRate",
 )
 
 # Lines that are balances, never transactions. Used by the prompt and by checks.py.
@@ -37,6 +37,7 @@ BALANCE_LINE_LABELS = [
 
 TX_SUMMARY_FIELDS = [
     ("accountHolder", "string"), ("accountNumber", "string"), ("bankName", "string"),
+    ("cardName", "string"),
     ("statementPeriod", "string"), ("statementStartDate", "string"), ("statementEndDate", "string"),
     ("previousBalance", "number"), ("closingBalance", "number"), ("creditLimit", "number"),
     ("paymentDue", "number"), ("minimumPayment", "number"), ("paymentDueDate", "string"), ("statementCloseDate", "string"),
@@ -140,7 +141,8 @@ TRANSACTION_RULES = f"""\
 - CRITICAL — accountSummary.previousBalance: the carry-over balance from the prior period. Labels: "Previous Balance", "Previous Statement Balance", "Previous Month Balance", "Last Statement Balance", "Balance from Previous Statement", "Opening Balance". A positive number with 2 decimals. MANDATORY for credit cards when any such label appears.
 - accountSummary.statementStartDate / statementEndDate: first and last day of the statement period, YYYY-MM-DD.
 - accountSummary.accountNumber: the last 4 digits of the account or card number ONLY — never the full number.
-- accountSummary.bankName: the issuing institution as printed ("Scotiabank", "TD Canada Trust", "American Express"). Never invent one from the account holder's name.
+- accountSummary.bankName: the issuing institution as printed ("Scotiabank", "TD Canada Trust", "American Express"). Look at the logo text, the header, the return address and the fine print. Never invent one from the account holder's name.
+- accountSummary.cardName: CREDIT CARDS ONLY — the card's product name as printed, usually beside the logo or in the page header ("Scotiabank Passport Visa Infinite", "American Express Cobalt Card", "TD Cash Back Visa Infinite", "Tangerine Money-Back Credit Card"). Drop the account holder's name and the card number. null when no product name is printed.
 - CREDIT CARD STATEMENTS ONLY — these drive the utilisation bar, the payment panel and the billing-cycle strip. Scan the whole document, including the payment-summary box on page 1 and the fine print:
   - creditLimit: "Credit Limit", "Total Credit Limit", "Credit Line". NOT "Available Credit" (that is limit minus balance).
   - paymentDue: the FULL amount to pay by the due date, as printed: "Payment Due", "Amount Due", "Total Amount Due", "Balance Due", "Statement Balance". NOT the minimum payment. null when the statement prints only a New Balance.
@@ -149,7 +151,7 @@ TRANSACTION_RULES = f"""\
   - statementCloseDate: "Statement Closing Date", "Statement Date", "Closing Date", "Cycle Close". YYYY-MM-DD. Normally equals statementEndDate; return it anyway.
   - interestRate: the ANNUAL PURCHASE rate as a percentage, e.g. 20.99 for "20.99%". Not the cash-advance or balance-transfer rate. Never a fraction (0.2099 is wrong).
   - null for any that genuinely does not appear. Never guess a credit limit or a due date.
-- Chequing/savings: creditLimit, paymentDue, minimumPayment, paymentDueDate, statementCloseDate, interestRate are null.
+- Chequing/savings: cardName, creditLimit, paymentDue, minimumPayment, paymentDueDate, statementCloseDate, interestRate are null.
 - transactions[] holds ONLY real money movements (purchases, payments, deposits, withdrawals, fees, interest charges). These lines are NEVER transactions — capture them in accountSummary instead: {", ".join(f'"{l.title()}"' for l in BALANCE_LINE_LABELS)}.
 - Dates YYYY-MM-DD.
 - CRITICAL — decimal points. Canadian statements use "." for decimals and "," for thousands. OCR often drops or blurs the decimal point: "1,234 56", "1234 56", "123456" for $1,234.56 must be output as 1234.56. Judge magnitude from the surrounding amounts — groceries are not $5000.00 when the statement means $50.00. Every amount has exactly 2 decimals; append .00 if unsure of the cents.

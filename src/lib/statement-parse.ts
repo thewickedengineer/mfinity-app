@@ -79,6 +79,7 @@ export async function parseStatement(
         closingBalance: s.closingBalance,
         statementEndDate: s.statementEndDate,
         institution: s.bankName,
+        cardName: s.cardName,
         mask: s.accountNumber,
         creditLimit: s.creditLimit,
         statementCloseDate: s.statementCloseDate,

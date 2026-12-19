@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ChevronLeft, Repeat2, Pencil, Landmark, CreditCard, PiggyBank, BriefcaseBusiness,
 } from "lucide-react";
@@ -34,6 +35,7 @@ export function AccountDetailScreen({
 }) {
   const [account, setAccount] = useState(initialAccount);
   const [editing, setEditing] = useState(false);
+  const router = useRouter();
   const [filter, setFilter] = useState("");
   const { setTitle } = usePageTitle();
 
@@ -100,7 +102,8 @@ export function AccountDetailScreen({
                   {account.name}
                 </div>
                 <Mono className="text-[11px]" style={{ color: "var(--ink3)" }}>
-                  {account.mask ? `•••• ${account.mask} · ` : ""}{TYPE_LABEL[account.type]}
+                  {[isCard ? account.cardName : undefined, account.mask && `•••• ${account.mask}`, TYPE_LABEL[account.type]]
+                    .filter(Boolean).join(" · ")}
                 </Mono>
               </div>
               <button
@@ -224,7 +227,7 @@ export function AccountDetailScreen({
             </p>
             {!cycle.fromStatement && cycleRows.length > 0 && (
               <p className="mt-1 text-[10.5px] leading-[1.5]" style={{ color: "var(--ink3)" }}>
-                Latest statement month. Add a statement close date to see the real billing cycle.
+                Latest statement month. A statement that prints its closing date shows the real billing cycle.
               </p>
             )}
 
@@ -373,7 +376,8 @@ export function AccountDetailScreen({
         <AccountMetaEditor
           account={account}
           onClose={() => setEditing(false)}
-          onSaved={(next) => { setAccount(next); setEditing(false); }}
+          // A rename or a type change rewrites the transactions too; reload them.
+          onSaved={(next) => { setAccount(next); setEditing(false); router.refresh(); }}
         />
       )}
     </div>

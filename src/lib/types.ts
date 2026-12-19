@@ -51,6 +51,8 @@ export interface Account {
   institution?: string;
   /** Last four digits, displayed as "•••• 4471". */
   mask?: string;
+  /** Credit cards only — the card's product name, e.g. "Passport Visa Infinite". */
+  cardName?: string;
   /** Credit cards only — drives the utilisation bar and the 30% marker. */
   creditLimit?: number;
   statementCloseDate?: string;
@@ -107,6 +109,8 @@ export interface StatementFacts {
   closingBalance?: number;
   statementEndDate?: string;
   institution?: string;
+  /** Credit cards only. */
+  cardName?: string;
   mask?: string;
   creditLimit?: number;
   statementCloseDate?: string;
